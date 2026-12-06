@@ -363,6 +363,24 @@
           </button>
         </div>
       </section>
+
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">النسخ الاحتياطي واسترجاع البيانات</h2>
+          <p class="text-xs text-slate-500">احفظ نسخة من جميع بياناتك في ملف أو استرجعها في أي وقت</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="exportBackupBtn" type="button" class="flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>حفظ نسخة احتياطية</span>
+          </button>
+          <label class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold px-4 py-2.5 rounded-xl cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>استرجاع نسخة سابقة</span>
+            <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -1047,7 +1065,67 @@
     // Event Listeners
     document.getElementById('monthSelect').addEventListener('change', (e) => {
       state.month = e.target.value;
-      render();
+      document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        transactions: state.transactions,
+        budgets: state.budgets,
+        merchantRules: state.merchantRules,
+        recurring: state.recurring,
+        bankBalance: state.bankBalance,
+        cycleStartDay: state.cycleStartDay,
+        savingGoal: state.savingGoal,
+        visionBasis: state.visionBasis,
+        weeklyLimit: state.weeklyLimit,
+        customCats
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `masari-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل النسخة الاحتياطية');
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.transactions)) {
+            state.transactions = data.transactions;
+            saveTransactions();
+          }
+          if (data.budgets) { state.budgets = data.budgets; saveJson(BUDGETS_KEY, state.budgets); }
+          if (data.merchantRules) { state.merchantRules = data.merchantRules; saveJson(RULES_KEY, state.merchantRules); }
+          if (data.recurring) { state.recurring = data.recurring; saveJson(RECURRING_KEY, state.recurring); }
+          if (data.bankBalance !== undefined) { state.bankBalance = data.bankBalance; saveJson(BANK_BALANCE_KEY, state.bankBalance); }
+          if (data.cycleStartDay) { state.cycleStartDay = data.cycleStartDay; saveJson(CYCLE_KEY, state.cycleStartDay); }
+          if (data.savingGoal !== undefined) { state.savingGoal = data.savingGoal; saveJson(SAVING_GOAL_KEY, state.savingGoal); }
+          if (data.visionBasis) { state.visionBasis = data.visionBasis; saveJson(VISION_BASIS_KEY, state.visionBasis); }
+          if (data.weeklyLimit !== undefined) { state.weeklyLimit = data.weeklyLimit; saveJson(WEEKLY_LIMIT_KEY, state.weeklyLimit); }
+          if (data.customCats) {
+            customCats = data.customCats;
+            saveJson(CUSTOM_CATS_KEY, customCats);
+            INCOME_CATEGORIES = [...DEFAULT_INCOME_CATEGORIES, ...(customCats.income || [])];
+            EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...(customCats.expense || [])];
+          }
+          render();
+          showToast('تم استرجاع النسخة الاحتياطية بنجاح');
+        } catch (err) {
+          showToast('تعذر قراءة ملف النسخة الاحتياطية');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    render();
     });
 
     document.getElementById('cycleStartSelect').addEventListener('change', (e) => {
