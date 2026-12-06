@@ -512,15 +512,16 @@
       </div>
       <p class="text-xs text-slate-500">أضف مداخيلك ومصاريفك الثابتة (مثل الراتب والإيجار) لتسجيلها بنقرة واحدة في أي شهر.</p>
       <div id="recurringList" class="divide-y divide-slate-100 max-h-52 overflow-y-auto"></div>
-      <form id="addRecurringForm" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+      <form id="addRecurringForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-100">
         <select id="recType" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold">
           <option value="expense">مصروف ثابت</option>
           <option value="income">دخل ثابت</option>
         </select>
-        <input id="recAmount" type="number" step="0.001" min="0.001" required placeholder="المبلغ" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs" />
+        <input id="recAmount" type="number" step="any" min="0.001" required placeholder="المبلغ" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs" />
         <select id="recCategory" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold"></select>
         <input id="recNote" type="text" required placeholder="الاسم (إيجار، راتب...)" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs" />
-        <button type="submit" class="col-span-2 sm:col-span-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 rounded-lg transition">
+        <input id="recDay" type="number" min="1" max="31" required placeholder="اليوم (1-31)" value="26" class="col-span-2 sm:col-span-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-center font-bold" />
+        <button type="submit" class="col-span-2 sm:col-span-5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 rounded-lg transition">
           + إضافة قالب ثابت
         </button>
       </form>
@@ -580,9 +581,9 @@
     };
 
     const DEFAULT_RECURRING = [
-      { id: 101, type: 'income', amount: 950, category: 'راتب ثابت', note: 'الراتب الشهري - الشركة' },
-      { id: 102, type: 'expense', amount: 280, category: 'سكن وفواتير', note: 'إيجار + كهرباء وإنترنت' },
-      { id: 103, type: 'expense', amount: 140, category: 'التزامات وأقساط', note: 'قسط شهري + جمعية' }
+      { id: 101, type: 'income', amount: 950, category: 'راتب ثابت', note: 'الراتب الشهري - الشركة', day: 26 },
+      { id: 102, type: 'expense', amount: 280, category: 'سكن وفواتير', note: 'إيجار + كهرباء وإنترنت', day: 1 },
+      { id: 103, type: 'expense', amount: 140, category: 'التزامات وأقساط', note: 'قسط شهري + جمعية', day: 5 }
     ];
 
     function loadJson(key, fallback) {
@@ -1197,7 +1198,7 @@
         <div class="py-2 flex items-center justify-between gap-2 text-xs">
           <div>
             <span class="font-bold text-slate-900">${r.note}</span>
-            <span class="text-slate-400 mr-1">(${r.category})</span>
+            <span class="text-slate-400 mr-1">(${r.category} • يوم ${r.day || 1})</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${formatMoney(r.amount)}</span>
@@ -1206,9 +1207,23 @@
         </div>
       `).join('');
     }
+    function getDateForCycle(cycleStr, day) {
+      const [cy, cm] = cycleStr.split('-').map(Number);
+      const d = Math.min(31, Math.max(1, Number(day) || 1));
+      const startDay = state.cycleStartDay || 1;
+      let targetY = cy, targetM = cm;
+      if (startDay > 1 && d >= startDay) {
+        targetM = cm === 1 ? 12 : cm - 1;
+        targetY = cm === 1 ? cy - 1 : cy;
+      }
+      const maxDayInMonth = new Date(targetY, targetM, 0).getDate();
+      const safeDay = Math.min(d, maxDayInMonth);
+      return `${targetY}-${String(targetM).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+    }
     document.getElementById('openRecurringBtn').addEventListener('click', () => {
       updateRecCategories();
       renderRecurringList();
+      document.getElementById('recDay').value = state.cycleStartDay || 26;
       recurringModal.classList.remove('hidden');
     });
     document.getElementById('closeRecurringBtn').addEventListener('click', () => recurringModal.classList.add('hidden'));
@@ -1217,16 +1232,19 @@
       e.preventDefault();
       const amount = parseFloat(document.getElementById('recAmount').value);
       const note = document.getElementById('recNote').value.trim();
+      const day = Math.min(31, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
       if (!amount || amount <= 0 || !note) return;
       state.recurring.push({
         id: Date.now(),
         type: document.getElementById('recType').value,
         amount,
         category: document.getElementById('recCategory').value,
-        note
+        note,
+        day
       });
       saveJson(RECURRING_KEY, state.recurring);
       e.target.reset();
+      document.getElementById('recDay').value = state.cycleStartDay || 26;
       updateRecCategories();
       renderRecurringList();
       showToast('تمت إضافة القالب الثابت');
@@ -1242,7 +1260,8 @@
     document.getElementById('applyRecurringBtn').addEventListener('click', () => {
       let added = 0;
       state.recurring.forEach((r, i) => {
-        const exists = state.transactions.some(t => t.month === state.month && t.note === r.note && t.type === r.type);
+        const txDate = getDateForCycle(state.month, r.day || 1);
+        const exists = state.transactions.some(t => getFinancialCycle(t.date) === state.month && t.note === r.note && t.type === r.type);
         if (!exists) {
           state.transactions.push({
             id: Date.now() + i,
@@ -1251,7 +1270,7 @@
             amount: r.amount,
             category: r.category,
             note: r.note,
-            date: `${state.month}-01`
+            date: txDate
           });
           added++;
         }
