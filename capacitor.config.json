@@ -1,0 +1,6 @@
+{
+  "appId": "com.masari.cashflow",
+  "appName": "مساري المالي",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
