@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900 leading-tight">مساري المالي</h1>
+          <p class="text-xs text-slate-500">نموذج أولي — من أين أتى الدخل وأين ذهبت المصاريف</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="monthSelect" aria-label="اختر الشهر" class="bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="2027-03">دورة مارس 2027</option>
+          <option value="2027-02">دورة فبراير 2027</option>
+          <option value="2027-01">دورة يناير 2027</option>
+          <option value="2026-12" selected>دورة ديسمبر 2026</option>
+          <option value="2026-11">دورة نوفمبر 2026</option>
+          <option value="2026-10">دورة أكتوبر 2026</option>
+        </select>
+
+        <select id="cycleStartSelect" aria-label="بداية الشهر المالي" class="bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="1">بداية الدورة: يوم 1</option>
+          <option value="2">بداية الدورة: يوم 2</option>
+          <option value="3">بداية الدورة: يوم 3</option>
+          <option value="4">بداية الدورة: يوم 4</option>
+          <option value="5">بداية الدورة: يوم 5</option>
+          <option value="6">بداية الدورة: يوم 6</option>
+          <option value="7">بداية الدورة: يوم 7</option>
+          <option value="8">بداية الدورة: يوم 8</option>
+          <option value="9">بداية الدورة: يوم 9</option>
+          <option value="10">بداية الدورة: يوم 10</option>
+          <option value="11">بداية الدورة: يوم 11</option>
+          <option value="12">بداية الدورة: يوم 12</option>
+          <option value="13">بداية الدورة: يوم 13</option>
+          <option value="14">بداية الدورة: يوم 14</option>
+          <option value="15">بداية الدورة: يوم 15</option>
+          <option value="16">بداية الدورة: يوم 16</option>
+          <option value="17">بداية الدورة: يوم 17</option>
+          <option value="18">بداية الدورة: يوم 18</option>
+          <option value="19">بداية الدورة: يوم 19</option>
+          <option value="20">بداية الدورة: يوم 20</option>
+          <option value="21">بداية الدورة: يوم 21</option>
+          <option value="22">بداية الدورة: يوم 22</option>
+          <option value="23">بداية الدورة: يوم 23</option>
+          <option value="24">بداية الدورة: يوم 24</option>
+          <option value="25" selected>بداية الدورة: يوم 25</option>
+          <option value="26">بداية الدورة: يوم 26</option>
+          <option value="27">بداية الدورة: يوم 27</option>
+          <option value="28">بداية الدورة: يوم 28</option>
+          <option value="29">بداية الدورة: يوم 29</option>
+          <option value="30">بداية الدورة: يوم 30</option>
+          <option value="31">بداية الدورة: يوم 31</option>
+        </select>
+
+        <select id="currencySelect" aria-label="اختر العملة" class="bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ر.ع.">ر.ع. (عماني)</option>
+          <option value="ر.س.">ر.س. (سعودي)</option>
+          <option value="د.إ.">د.إ. (إماراتي)</option>
+          <option value="ج.م.">ج.م. (مصري)</option>
+          <option value="$">$ (دولار)</option>
+        </select>
+
+        <button id="openBudgetsBtn" type="button" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-bold px-3 py-2 rounded-lg transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>حدود الميزانية</span>
+        </button>
+
+        <button id="openRecurringBtn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-2 rounded-lg transition">
+          <i data-lucide="repeat" class="w-4 h-4"></i>
+          <span>العمليات الثابتة</span>
+        </button>
+
+        <button id="openSmsBtn" type="button" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold px-3 py-2 rounded-lg transition">
+          <i data-lucide="message-square-text" class="w-4 h-4"></i>
+          <span>لصق رسالة بنك</span>
+        </button>
+
+        <button id="openAddBtn" type="button" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>إضافة عملية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-5 z-50 bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-slate-500">إجمالي المداخيل</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiIncome" class="text-2xl font-extrabold text-emerald-600">0</div>
+        <p id="kpiIncomeCount" class="text-xs text-slate-400 mt-1">0 عمليات دخل</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-slate-500">إجمالي المصاريف</span>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiExpense" class="text-2xl font-extrabold text-rose-600">0</div>
+        <p id="kpiExpenseCount" class="text-xs text-slate-400 mt-1">0 عمليات صرف</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-slate-500">الصافي المتبقي</span>
+          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiNet" class="text-2xl font-extrabold text-slate-900">0</div>
+        <p id="kpiSavingsRate" class="text-xs text-slate-500 mt-1">نسبة الادخار: 0%</p>
+        <p id="kpiBankBalance" class="hidden text-xs font-bold text-indigo-600 mt-1"></p>
+      </div>
+    </section>
+
+    <!-- Saving Goal & Future Vision ("الادخار والرؤية") -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Saving Goal -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">التوفير الشهري (Saving)</h2>
+            <p class="text-xs text-slate-500">احجز هدفك الشهري قبل الصرف</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">هدف التوفير</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="savingGoalInput" class="text-xs font-bold text-slate-700 shrink-0">هدف التوفير الشهري:</label>
+          <input id="savingGoalInput" type="number" step="any" min="0" placeholder="مثال: 50" class="w-32 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span id="savingGoalCurrency" class="text-xs font-bold text-slate-500">ر.ع.</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="savingStatusText" class="text-slate-700">المحقق هذا الشهر: 0</span>
+            <span id="savingPctText" class="text-indigo-600">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="savingProgressBar" class="h-full bg-indigo-600 rounded-full transition-all" style="width:0%"></div>
+          </div>
+          <p id="safeToSpendText" class="text-xs text-slate-500 pt-1"></p>
+        </div>
+      </div>
+
+      <!-- Future Vision ("الرؤية") -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">الرؤية المستقبلية للتوفير</h2>
+            <p class="text-xs text-slate-500">كم ستوفر إذا استمررت بنفس الخطة؟</p>
+          </div>
+          <select id="visionBasisSelect" aria-label="أساس حساب الرؤية" class="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="goal">حسب هدف التوفير الشهري</option>
+            <option value="actual">حسب صافي هذا الشهر الفعلي</option>
+            <option value="average">حسب صافي هذا الشهر والأشهر السابقة</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">3 أشهر</div>
+            <div id="vision3m" class="text-sm font-extrabold text-indigo-700">0</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">6 أشهر</div>
+            <div id="vision6m" class="text-sm font-extrabold text-indigo-700">0</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">سنة (12 شهر)</div>
+            <div id="vision12m" class="text-sm font-extrabold text-emerald-600">0</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">سنتان (24 شهر)</div>
+            <div id="vision24m" class="text-sm font-extrabold text-emerald-700">0</div>
+          </div>
+        </div>
+
+        <p id="visionNote" class="text-xs text-slate-500"></p>
+      </div>
+    </section>
+
+    <!-- Core Two-Way Breakdown: Where Income Came From vs Where Expenses Went -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Income Sources -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">من أين أتت المداخيل؟</h2>
+            <p class="text-xs text-slate-500">توزيع مصادر الدخل خلال الشهر</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">مصادر الدخل</span>
+        </div>
+        <div class="relative h-60 mb-4">
+          <canvas id="incomeChart"></canvas>
+        </div>
+        <div id="incomeBreakdownList" class="space-y-2.5 mt-auto"></div>
+      </div>
+
+      <!-- Expense Destinations -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">أين ذهبت المصاريف؟</h2>
+            <p class="text-xs text-slate-500">توزيع أوجه الصرف خلال الشهر</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">وجهات الصرف</span>
+        </div>
+        <div class="relative h-60 mb-4">
+          <canvas id="expenseChart"></canvas>
+        </div>
+        <div id="expenseBreakdownList" class="space-y-2.5 mt-auto"></div>
+      </div>
+    </section>
+
+    <!-- Transactions Table / Log -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">سجل العمليات الشهرية</h2>
+          <p class="text-xs text-slate-500">بيانات افتراضية للتجربة — يمكنك الإضافة أو الحذف بحرية</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 p-1 rounded-lg text-xs font-bold" id="filterTabs">
+            <button type="button" data-filter="all" class="px-3 py-1.5 rounded-md tab-active transition">الكل</button>
+            <button type="button" data-filter="income" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">المداخيل</button>
+            <button type="button" data-filter="expense" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">المصاريف</button>
+          </div>
+          <input id="searchInput" type="search" placeholder="ابحث عن جهة أو وصف..." class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="resetDemoBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2 py-1.5 rounded-lg border border-slate-200 transition">
+            إعادة ضبط التجربة
+          </button>
+          <button id="clearAllBtn" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 transition">
+            مسح الكل
+          </button>
+        </div>
+      </div>
+
+      <div id="transactionsList" class="divide-y divide-slate-100"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Transaction -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">إضافة عملية جديدة</h3>
+        <button type="button" id="closeAddBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="addForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="typeExpenseBtn" class="py-2 rounded-lg text-sm font-bold bg-rose-600 text-white transition">مصروف</button>
+          <button type="button" id="typeIncomeBtn" class="py-2 rounded-lg text-sm font-bold text-slate-600 transition">دخل</button>
+        </div>
+
+        <div>
+          <label for="txAmount" class="block text-xs font-bold text-slate-700 mb-1">المبلغ</label>
+          <input id="txAmount" type="number" step="0.001" min="0.001" required placeholder="مثال: 25.500" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="txCategory" class="block text-xs font-bold text-slate-700 mb-1" id="txCategoryLabel">وجهة الصرف (الفئة)</label>
+          <select id="txCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+
+        <div>
+          <label for="txNote" class="block text-xs font-bold text-slate-700 mb-1">المصدر / التاجر / الوصف</label>
+          <input id="txNote" type="text" required placeholder="مثال: مقهى، راتب، سوبرماركت..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="txDate" class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+          <input id="txDate" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+          حفظ العملية
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Bank SMS Parser Simulation -->
+  <div id="smsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">محاكاة قراءة رسالة البنك</h3>
+        <button type="button" id="closeSmsBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">الصق رسالة بنكية ليقوم البرنامج باستخراج المبلغ والنوع والفئة تلقائياً مثل ORA:</p>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم خصم 14.500 ر.ع من بطاقتك لدى مطعم ومقهى الواحة">مثال مصروف مطعم</button>
+        <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم إيداع مبلغ 250 ر.ع في حسابك من تصميم موقع عمل حر">مثال إيداع دخل</button>
+      </div>
+      <textarea id="smsInput" rows="3" placeholder="اكتب أو الصق رسالة البنك هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <button type="button" id="parseSmsBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+        تحليل وإضافة تلقائياً
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Budgets -->
+  <div id="budgetsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">حدود الميزانية الشهرية</h3>
+        <button type="button" id="closeBudgetsBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">حدد السقف الشهري لكل فئة، وسينبهك البرنامج عند الوصول إلى 80% أو تجاوزه.</p>
+      <form id="budgetsForm" class="space-y-3">
+        <div id="budgetsInputs" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+          حفظ الحدود
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Recurring Templates -->
+  <div id="recurringModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">القوالب الثابتة الشهرية</h3>
+        <button type="button" id="closeRecurringBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">أضف مداخيلك ومصاريفك الثابتة (مثل الراتب والإيجار) لتسجيلها بنقرة واحدة في أي شهر.</p>
+      <div id="recurringList" class="divide-y divide-slate-100 max-h-52 overflow-y-auto"></div>
+      <form id="addRecurringForm" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+        <select id="recType" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold">
+          <option value="expense">مصروف ثابت</option>
+          <option value="income">دخل ثابت</option>
+        </select>
+        <input id="recAmount" type="number" step="0.001" min="0.001" required placeholder="المبلغ" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs" />
+        <select id="recCategory" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold"></select>
+        <input id="recNote" type="text" required placeholder="الاسم (إيجار، راتب...)" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs" />
+        <button type="submit" class="col-span-2 sm:col-span-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 rounded-lg transition">
+          + إضافة قالب ثابت
+        </button>
+      </form>
+      <button type="button" id="applyRecurringBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+        تسجيل القوالب الثابتة للشهر الحالي الآن
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const INCOME_CATEGORIES = ['راتب ثابت', 'عمل حر', 'استثمار وإيجار', 'تحويلات ومكافآت'];
+    const EXPENSE_CATEGORIES = ['سكن وفواتير', 'طعام ومقاهي', 'مواصلات ووقود', 'تسوق ومستلزمات', 'الصدقات والزكاة', 'تحويلات', 'التزامات وأقساط', 'ترفيه وصحة'];
+
+    const INCOME_COLORS = ['#10b981', '#059669', '#34d399', '#6ee7b7'];
+    const EXPENSE_COLORS = ['#f43f5e', '#fb7185', '#f97316', '#f59e0b', '#14b8a6', '#06b6d4', '#6366f1', '#8b5cf6'];
+
+    const INITIAL_DATA = [
+      { id: 1, month: '2026-12', type: 'income', amount: 950, category: 'راتب ثابت', note: 'الراتب الشهري - الشركة', date: '2026-12-01' },
+      { id: 2, month: '2026-12', type: 'income', amount: 220, category: 'عمل حر', note: 'مشروع تصميم واجهة تطبيق', date: '2026-12-03' },
+      { id: 3, month: '2026-12', type: 'income', amount: 150, category: 'استثمار وإيجار', note: 'عائد استثمار شهري', date: '2026-12-04' },
+      { id: 4, month: '2026-12', type: 'expense', amount: 280, category: 'سكن وفواتير', note: 'إيجار + كهرباء وإنترنت', date: '2026-12-02' },
+      { id: 5, month: '2026-12', type: 'expense', amount: 135, category: 'طعام ومقاهي', note: 'مقاضي المنزل ومطاعم', date: '2026-12-03' },
+      { id: 6, month: '2026-12', type: 'expense', amount: 65, category: 'مواصلات ووقود', note: 'وقود السيارة وصيانة خفيفة', date: '2026-12-04' },
+      { id: 7, month: '2026-12', type: 'expense', amount: 140, category: 'التزامات وأقساط', note: 'قسط شهري + جمعية', date: '2026-12-05' },
+      { id: 8, month: '2026-12', type: 'expense', amount: 85, category: 'تسوق ومستلزمات', note: 'ملابس ومستلزمات شخصية', date: '2026-12-05' },
+      { id: 9, month: '2026-11', type: 'income', amount: 950, category: 'راتب ثابت', note: 'الراتب الشهري - الشركة', date: '2026-11-01' },
+      { id: 10, month: '2026-11', type: 'income', amount: 120, category: 'تحويلات ومكافآت', note: 'مكافأة إنجاز', date: '2026-11-14' },
+      { id: 11, month: '2026-11', type: 'expense', amount: 280, category: 'سكن وفواتير', note: 'إيجار وفواتير', date: '2026-11-02' },
+      { id: 12, month: '2026-11', type: 'expense', amount: 180, category: 'طعام ومقاهي', note: 'مطاعم ومقاضي', date: '2026-11-10' },
+      { id: 13, month: '2026-11', type: 'expense', amount: 140, category: 'التزامات وأقساط', note: 'قسط شهري', date: '2026-11-15' },
+      { id: 14, month: '2026-10', type: 'income', amount: 950, category: 'راتب ثابت', note: 'الراتب الشهري', date: '2026-10-01' },
+      { id: 15, month: '2026-10', type: 'expense', amount: 275, category: 'سكن وفواتير', note: 'إيجار وفواتير', date: '2026-10-03' },
+      { id: 16, month: '2026-10', type: 'expense', amount: 110, category: 'ترفيه وصحة', note: 'اشتراك نادي وعلاج', date: '2026-10-12' }
+    ];
+
+    const STORAGE_KEY = 'masari_cashflow_demo_v1';
+    const BUDGETS_KEY = 'masari_budgets_v1';
+    const RULES_KEY = 'masari_merchant_rules_v1';
+    const RECURRING_KEY = 'masari_recurring_v1';
+    const BANK_BALANCE_KEY = 'masari_bank_balance_v1';
+    const CYCLE_KEY = 'masari_cycle_start_v1';
+    const SAVING_GOAL_KEY = 'masari_saving_goal_v1';
+    const VISION_BASIS_KEY = 'masari_vision_basis_v1';
+
+    const DEFAULT_BUDGETS = {
+      'سكن وفواتير': 300,
+      'طعام ومقاهي': 150,
+      'مواصلات ووقود': 80,
+      'تسوق ومستلزمات': 100,
+      'الصدقات والزكاة': 50,
+      'تحويلات': 100,
+      'التزامات وأقساط': 150,
+      'ترفيه وصحة': 80
+    };
+
+    const DEFAULT_RECURRING = [
+      { id: 101, type: 'income', amount: 950, category: 'راتب ثابت', note: 'الراتب الشهري - الشركة' },
+      { id: 102, type: 'expense', amount: 280, category: 'سكن وفواتير', note: 'إيجار + كهرباء وإنترنت' },
+      { id: 103, type: 'expense', amount: 140, category: 'التزامات وأقساط', note: 'قسط شهري + جمعية' }
+    ];
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let state = {
+      transactions: loadTransactions(),
+      budgets: loadJson(BUDGETS_KEY, DEFAULT_BUDGETS),
+      merchantRules: loadJson(RULES_KEY, {}),
+      recurring: loadJson(RECURRING_KEY, DEFAULT_RECURRING),
+      bankBalance: loadJson(BANK_BALANCE_KEY, null),
+      cycleStartDay: loadJson(CYCLE_KEY, 25),
+      savingGoal: loadJson(SAVING_GOAL_KEY, 50),
+      visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
+      month: '2026-12',
+      currency: 'ر.ع.',
+      filter: 'all',
+      search: '',
+      formType: 'expense'
+    };
+
+    let incomeChartInst = null;
+    let expenseChartInst = null;
+
+    function loadTransactions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
+      } catch (e) {}
+    }
+
+    function formatMoney(num) {
+      const decimals = state.currency === 'ر.ع.' ? 3 : 2;
+      const formatted = Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+      return `${formatted} ${state.currency}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function groupByCategory(items) {
+      const map = {};
+      items.forEach(t => {
+        map[t.category] = (map[t.category] || 0) + Number(t.amount);
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderBreakdownList(containerId, entries, total, colors, emptyMsg, isExpense = false) {
+      const container = document.getElementById(containerId);
+      if (!entries.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">${emptyMsg}</p>`;
+        return;
+      }
+      container.innerHTML = entries.map(([cat, val], idx) => {
+        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+        let color = colors[idx % colors.length];
+        let budgetBadge = '';
+        let barPct = pct;
+
+        if (isExpense && state.budgets[cat] > 0) {
+          const limit = Number(state.budgets[cat]);
+          const usedPct = Math.round((val / limit) * 100);
+          barPct = Math.min(usedPct, 100);
+          if (usedPct >= 100) {
+            color = '#e11d48';
+            budgetBadge = `<span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">تجاوزت الحد (${usedPct}%)</span>`;
+          } else if (usedPct >= 80) {
+            color = '#d97706';
+            budgetBadge = `<span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">تنبيه ${usedPct}% من ${formatMoney(limit)}</span>`;
+          } else {
+            budgetBadge = `<span class="text-[11px] text-slate-400 font-normal">من سقف ${formatMoney(limit)}</span>`;
+          }
+        }
+
+        return `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${color}"></span>
+                <span class="text-slate-700">${cat}</span>
+                ${budgetBadge}
+              </div>
+              <div class="text-slate-900">${formatMoney(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${barPct}%; background:${color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChart(canvasId, existingInst, entries, colors, emptyLabel) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      if (existingInst) existingInst.destroy();
+      const hasData = entries.length > 0;
+      const labels = hasData ? entries.map(e => e[0]) : [emptyLabel];
+      const data = hasData ? entries.map(e => e[1]) : [1];
+      const bg = hasData ? entries.map((_, i) => colors[i % colors.length]) : ['#e2e8f0'];
+
+      return new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{ data, backgroundColor: bg, borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: hasData,
+              callbacks: {
+                label: (c) => ` ${c.label}: ${formatMoney(c.parsed)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function getFinancialCycle(dateStr, startDay = state.cycleStartDay) {
+      if (!dateStr || dateStr.length < 10) return state.month;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!startDay || startDay <= 1 || d < startDay) {
+        return `${y}-${String(m).padStart(2, '0')}`;
+      }
+      let nextM = m + 1;
+      let nextY = y;
+      if (nextM > 12) { nextM = 1; nextY += 1; }
+      return `${nextY}-${String(nextM).padStart(2, '0')}`;
+    }
+
+    function render() {
+      document.getElementById('cycleStartSelect').value = String(state.cycleStartDay);
+      const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
+      const incomes = monthTx.filter(t => t.type === 'income');
+      const expenses = monthTx.filter(t => t.type === 'expense');
+
+      const totalIncome = incomes.reduce((s, t) => s + Number(t.amount), 0);
+      const totalExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
+      const net = totalIncome - totalExpense;
+      const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
+
+      document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
+      document.getElementById('kpiIncomeCount').textContent = `${incomes.length} عمليات دخل`;
+      document.getElementById('kpiExpense').textContent = formatMoney(totalExpense);
+      document.getElementById('kpiExpenseCount').textContent = `${expenses.length} عمليات صرف`;
+
+      const kpiNet = document.getElementById('kpiNet');
+      kpiNet.textContent = formatMoney(net);
+      kpiNet.className = `text-2xl font-extrabold ${net >= 0 ? 'text-indigo-700' : 'text-rose-600'}`;
+      document.getElementById('kpiSavingsRate').textContent = totalIncome > 0
+        ? (net >= 0 ? `نسبة الادخار: ${savingsRate}%` : `عجز بنسبة ${Math.abs(savingsRate)}%`)
+        : 'أضف دخلاً لحساب نسبة الادخار';
+      const bbEl = document.getElementById('kpiBankBalance');
+      if (state.bankBalance !== null && state.bankBalance !== undefined) {
+        bbEl.textContent = `آخر رصيد بنكي متاح: ${formatMoney(state.bankBalance)}`;
+        bbEl.classList.remove('hidden');
+      } else {
+        bbEl.classList.add('hidden');
+      }
+
+      // Saving Goal & Future Vision
+      const goal = Math.max(0, Number(state.savingGoal) || 0);
+      const savingInput = document.getElementById('savingGoalInput');
+      if (document.activeElement !== savingInput) savingInput.value = goal || '';
+      document.getElementById('savingGoalCurrency').textContent = state.currency;
+      document.getElementById('visionBasisSelect').value = state.visionBasis;
+
+      const actualSaved = Math.max(0, net);
+      const goalPct = goal > 0 ? Math.min(Math.round((actualSaved / goal) * 100), 100) : 0;
+      document.getElementById('savingStatusText').textContent = `المحقق هذا الشهر: ${formatMoney(actualSaved)}`;
+      document.getElementById('savingPctText').textContent = goal > 0 ? `${goalPct}% من الهدف` : 'حدد هدفاً';
+      document.getElementById('savingProgressBar').style.width = `${goalPct}%`;
+      document.getElementById('savingProgressBar').className = `h-full rounded-full transition-all ${actualSaved >= goal && goal > 0 ? 'bg-emerald-500' : 'bg-indigo-600'}`;
+
+      const safeLeft = net - goal;
+      const safeEl = document.getElementById('safeToSpendText');
+      if (goal > 0) {
+        safeEl.textContent = safeLeft >= 0
+          ? `المتبقي المتاح للصرف دون المساس بالهدف: ${formatMoney(safeLeft)}`
+          : `تجاوزت المسموح للصرف بـ ${formatMoney(Math.abs(safeLeft))} من هدف التوفير`;
+        safeEl.className = `text-xs font-semibold pt-1 ${safeLeft >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      } else {
+        safeEl.textContent = 'أدخل مبلغ التوفير الشهري المستهدف لحساب المتاح للصرف.';
+        safeEl.className = 'text-xs text-slate-500 pt-1';
+      }
+
+      let monthlyRate = goal;
+      let cycleCount = 1;
+      if (state.visionBasis === 'actual') {
+        monthlyRate = Math.max(0, net);
+      } else if (state.visionBasis === 'average') {
+        const byCycle = {};
+        state.transactions.forEach(t => {
+          const c = getFinancialCycle(t.date);
+          byCycle[c] = (byCycle[c] || 0) + (t.type === 'income' ? Number(t.amount) : -Number(t.amount));
+        });
+        const vals = Object.values(byCycle);
+        cycleCount = vals.length;
+        const avg = cycleCount > 0 ? vals.reduce((a, b) => a + b, 0) / cycleCount : 0;
+        monthlyRate = Math.max(0, avg);
+      }
+
+      document.getElementById('vision3m').textContent = formatMoney(monthlyRate * 3);
+      document.getElementById('vision6m').textContent = formatMoney(monthlyRate * 6);
+      document.getElementById('vision12m').textContent = formatMoney(monthlyRate * 12);
+      document.getElementById('vision24m').textContent = formatMoney(monthlyRate * 24);
+      if (monthlyRate > 0) {
+        document.getElementById('visionNote').textContent = state.visionBasis === 'average'
+          ? `بمتوسط توفير ${formatMoney(monthlyRate)} شهرياً (عبر ${cycleCount} دورات)`
+          : `بمعدل توفير شهري قدره ${formatMoney(monthlyRate)}`;
+      } else {
+        document.getElementById('visionNote').textContent = 'أدخل هدف توفير أو حقق فائضاً شهرياً لعرض الرؤية المستقبلية.';
+      }
+
+      const incomeEntries = groupByCategory(incomes);
+      const expenseEntries = groupByCategory(expenses);
+
+      incomeChartInst = renderChart('incomeChart', incomeChartInst, incomeEntries, INCOME_COLORS, 'لا يوجد دخل');
+      expenseChartInst = renderChart('expenseChart', expenseChartInst, expenseEntries, EXPENSE_COLORS, 'لا توجد مصاريف');
+
+      renderBreakdownList('incomeBreakdownList', incomeEntries, totalIncome, INCOME_COLORS, 'لا توجد مداخيل مسجلة لهذا الشهر');
+      renderBreakdownList('expenseBreakdownList', expenseEntries, totalExpense, EXPENSE_COLORS, 'لا توجد مصاريف مسجلة لهذا الشهر', true);
+
+      // Filter list
+      const q = state.search.trim().toLowerCase();
+      const filtered = monthTx
+        .filter(t => state.filter === 'all' || t.type === state.filter)
+        .filter(t => !q || t.note.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      const listEl = document.getElementById('transactionsList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">لا توجد عمليات مطابقة للعرض.</p>`;
+      } else {
+        listEl.innerHTML = filtered.map(t => {
+          const isInc = t.type === 'income';
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                  <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">${t.note}</div>
+                  <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <select data-cat-id="${t.id}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                      ${(isInc ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                    <span class="whitespace-nowrap">${t.date}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm font-extrabold ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${isInc ? '+' : '-'}${formatMoney(t.amount)}
+                </span>
+                <button type="button" data-delete-id="${t.id}" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition" title="حذف">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateCategoryDropdown() {
+      const sel = document.getElementById('txCategory');
+      const label = document.getElementById('txCategoryLabel');
+      const cats = state.formType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      label.textContent = state.formType === 'income' ? 'مصدر الدخل (الفئة)' : 'وجهة الصرف (الفئة)';
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      const expBtn = document.getElementById('typeExpenseBtn');
+      const incBtn = document.getElementById('typeIncomeBtn');
+      if (state.formType === 'expense') {
+        expBtn.className = 'py-2 rounded-lg text-sm font-bold bg-rose-600 text-white transition';
+        incBtn.className = 'py-2 rounded-lg text-sm font-bold text-slate-600 transition';
+      } else {
+        incBtn.className = 'py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white transition';
+        expBtn.className = 'py-2 rounded-lg text-sm font-bold text-slate-600 transition';
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('monthSelect').addEventListener('change', (e) => {
+      state.month = e.target.value;
+      render();
+    });
+
+    document.getElementById('cycleStartSelect').addEventListener('change', (e) => {
+      state.cycleStartDay = Number(e.target.value);
+      saveJson(CYCLE_KEY, state.cycleStartDay);
+      render();
+      showToast(state.cycleStartDay === 1
+        ? 'تم ضبط الحساب على الشهر الميلادي (يوم 1)'
+        : `تم ضبط بداية الدورة المالية على يوم ${state.cycleStartDay} من كل شهر`);
+    });
+
+    // Budgets Modal Logic
+    const budgetsModal = document.getElementById('budgetsModal');
+    document.getElementById('openBudgetsBtn').addEventListener('click', () => {
+      document.getElementById('budgetsInputs').innerHTML = EXPENSE_CATEGORIES.map(cat => {
+        const val = Number(state.budgets[cat]) || 0;
+        const isNone = val <= 0;
+        return `
+        <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-0">
+          <label class="text-xs font-bold text-slate-700 flex-1">${cat}</label>
+          <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 cursor-pointer select-none">
+            <input type="checkbox" data-budget-none="${cat}" ${isNone ? 'checked' : ''} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>لا توجد</span>
+          </label>
+          <input type="number" step="any" min="0" data-budget-cat="${cat}" value="${isNone ? '' : val}" ${isNone ? 'disabled' : ''} placeholder="—" class="w-24 bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-left font-bold" />
+        </div>
+      `;
+      }).join('');
+      budgetsModal.classList.remove('hidden');
+    });
+    document.getElementById('budgetsInputs').addEventListener('change', (e) => {
+      const cb = e.target.closest('input[data-budget-none]');
+      if (!cb) return;
+      const cat = cb.dataset.budgetNone;
+      const inp = document.querySelector(`input[data-budget-cat="${cat}"]`);
+      if (!inp) return;
+      inp.disabled = cb.checked;
+      if (cb.checked) inp.value = '';
+      else if (!inp.value) inp.focus();
+    });
+    document.getElementById('closeBudgetsBtn').addEventListener('click', () => budgetsModal.classList.add('hidden'));
+    document.getElementById('budgetsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('input[data-budget-cat]').forEach(inp => {
+        const cat = inp.dataset.budgetCat;
+        const noneCb = document.querySelector(`input[data-budget-none="${cat}"]`);
+        state.budgets[cat] = (noneCb && noneCb.checked) ? 0 : Math.max(0, Number(inp.value) || 0);
+      });
+      saveJson(BUDGETS_KEY, state.budgets);
+      budgetsModal.classList.add('hidden');
+      render();
+      showToast('تم حفظ حدود الميزانية الشهرية');
+    });
+
+    // Recurring Modal Logic
+    const recurringModal = document.getElementById('recurringModal');
+    function updateRecCategories() {
+      const type = document.getElementById('recType').value;
+      const cats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      document.getElementById('recCategory').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+    function renderRecurringList() {
+      const el = document.getElementById('recurringList');
+      if (!state.recurring.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">لا توجد قوالب ثابتة بعد.</p>';
+        return;
+      }
+      el.innerHTML = state.recurring.map(r => `
+        <div class="py-2 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-slate-900">${r.note}</span>
+            <span class="text-slate-400 mr-1">(${r.category})</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${formatMoney(r.amount)}</span>
+            <button type="button" data-del-rec="${r.id}" class="text-slate-400 hover:text-rose-600 px-1">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('openRecurringBtn').addEventListener('click', () => {
+      updateRecCategories();
+      renderRecurringList();
+      recurringModal.classList.remove('hidden');
+    });
+    document.getElementById('closeRecurringBtn').addEventListener('click', () => recurringModal.classList.add('hidden'));
+    document.getElementById('recType').addEventListener('change', updateRecCategories);
+    document.getElementById('addRecurringForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('recAmount').value);
+      const note = document.getElementById('recNote').value.trim();
+      if (!amount || amount <= 0 || !note) return;
+      state.recurring.push({
+        id: Date.now(),
+        type: document.getElementById('recType').value,
+        amount,
+        category: document.getElementById('recCategory').value,
+        note
+      });
+      saveJson(RECURRING_KEY, state.recurring);
+      e.target.reset();
+      updateRecCategories();
+      renderRecurringList();
+      showToast('تمت إضافة القالب الثابت');
+    });
+    document.getElementById('recurringList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-rec]');
+      if (!btn) return;
+      const id = Number(btn.dataset.delRec);
+      state.recurring = state.recurring.filter(r => r.id !== id);
+      saveJson(RECURRING_KEY, state.recurring);
+      renderRecurringList();
+    });
+    document.getElementById('applyRecurringBtn').addEventListener('click', () => {
+      let added = 0;
+      state.recurring.forEach((r, i) => {
+        const exists = state.transactions.some(t => t.month === state.month && t.note === r.note && t.type === r.type);
+        if (!exists) {
+          state.transactions.push({
+            id: Date.now() + i,
+            month: state.month,
+            type: r.type,
+            amount: r.amount,
+            category: r.category,
+            note: r.note,
+            date: `${state.month}-01`
+          });
+          added++;
+        }
+      });
+      saveTransactions();
+      recurringModal.classList.add('hidden');
+      render();
+      showToast(added > 0 ? `تم تسجيل ${added} عمليات ثابتة لهذا الشهر` : 'كل العمليات الثابتة مسجلة مسبقاً لهذا الشهر');
+    });
+
+    document.getElementById('savingGoalInput').addEventListener('input', (e) => {
+      state.savingGoal = Math.max(0, parseFloat(e.target.value) || 0);
+      saveJson(SAVING_GOAL_KEY, state.savingGoal);
+      render();
+    });
+
+    document.getElementById('visionBasisSelect').addEventListener('change', (e) => {
+      state.visionBasis = e.target.value;
+      saveJson(VISION_BASIS_KEY, state.visionBasis);
+      render();
+    });
+
+    document.getElementById('currencySelect').addEventListener('change', (e) => {
+      state.currency = e.target.value;
+      render();
+    });
+
+    document.getElementById('filterTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll('#filterTabs button').forEach(b => {
+        b.className = b === btn
+          ? 'px-3 py-1.5 rounded-md tab-active transition'
+          : 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+      });
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById('transactionsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-delete-id]');
+      if (!btn) return;
+      const id = Number(btn.dataset.deleteId);
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveTransactions();
+      render();
+      showToast('تم حذف العملية');
+    });
+
+    document.getElementById('transactionsList').addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-cat-id]');
+      if (!sel) return;
+      const id = Number(sel.dataset.catId);
+      const newCat = sel.value;
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      tx.category = newCat;
+      const key = tx.note.trim().toLowerCase();
+      if (key) {
+        state.merchantRules[key] = newCat;
+        saveJson(RULES_KEY, state.merchantRules);
+      }
+      saveTransactions();
+      render();
+      showToast(`تم تحديث الفئة وحفظ القاعدة للمتجر: ${newCat}`);
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state.transactions = JSON.parse(JSON.stringify(INITIAL_DATA));
+      saveTransactions();
+      render();
+      showToast('تمت استعادة البيانات التجريبية');
+    });
+
+    let clearConfirmTimer = null;
+    let isClearArmed = false;
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    clearAllBtn.addEventListener('click', () => {
+      if (!isClearArmed) {
+        isClearArmed = true;
+        clearAllBtn.textContent = 'انقر مرة اخرى للمسح';
+        clearAllBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+        clearAllBtn.classList.remove('text-rose-600', 'hover:bg-rose-50');
+        showToast('انقر مرة اخرى للمسح');
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = setTimeout(() => {
+          isClearArmed = false;
+          clearAllBtn.textContent = 'مسح الكل';
+          clearAllBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+          clearAllBtn.classList.add('text-rose-600', 'hover:bg-rose-50');
+        }, 4000);
+        return;
+      }
+      clearTimeout(clearConfirmTimer);
+      isClearArmed = false;
+      clearAllBtn.textContent = 'مسح الكل';
+      clearAllBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+      clearAllBtn.classList.add('text-rose-600', 'hover:bg-rose-50');
+      state.transactions = [];
+      state.bankBalance = null;
+      saveJson(BANK_BALANCE_KEY, null);
+      saveTransactions();
+      render();
+      showToast('تم مسح جميع العمليات');
+    });
+
+    // Add Modal
+    const addModal = document.getElementById('addModal');
+    document.getElementById('openAddBtn').addEventListener('click', () => {
+      document.getElementById('txDate').value = `${state.month}-06`;
+      updateCategoryDropdown();
+      addModal.classList.remove('hidden');
+    });
+    document.getElementById('closeAddBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+    document.getElementById('typeExpenseBtn').addEventListener('click', () => {
+      state.formType = 'expense';
+      updateCategoryDropdown();
+    });
+    document.getElementById('typeIncomeBtn').addEventListener('click', () => {
+      state.formType = 'income';
+      updateCategoryDropdown();
+    });
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const category = document.getElementById('txCategory').value;
+      const note = document.getElementById('txNote').value.trim();
+      const date = document.getElementById('txDate').value;
+      if (!amount || amount <= 0 || !note || !date) return;
+
+      const month = getFinancialCycle(date);
+      state.transactions.push({
+        id: Date.now(),
+        month,
+        type: state.formType,
+        amount,
+        category,
+        note,
+        date
+      });
+      if (['2026-12', '2026-11', '2026-10'].includes(month)) {
+        state.month = month;
+        document.getElementById('monthSelect').value = month;
+      }
+      saveTransactions();
+      e.target.reset();
+      addModal.classList.add('hidden');
+      render();
+      showToast('تمت إضافة العملية بنجاح');
+    });
+
+    // SMS Parser Modal
+    const smsModal = document.getElementById('smsModal');
+    document.getElementById('openSmsBtn').addEventListener('click', () => smsModal.classList.remove('hidden'));
+    document.getElementById('closeSmsBtn').addEventListener('click', () => smsModal.classList.add('hidden'));
+    document.querySelectorAll('.sample-sms').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('smsInput').value = btn.dataset.sms;
+      });
+    });
+
+    document.getElementById('parseSmsBtn').addEventListener('click', () => {
+      const text = document.getElementById('smsInput').value.trim();
+      if (!text) return;
+
+      // استخراج الرصيد المتاح/الحالي إن وجد
+      const balMatch = text.match(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(\d+(?:\.\d+)?)/i);
+      if (balMatch) {
+        state.bankBalance = parseFloat(balMatch[1]);
+        saveJson(BANK_BALANCE_KEY, state.bankBalance);
+      }
+
+      // استبعاد أرقام البطاقات والحسابات والرصيد والتواريخ والأوقات قبل استخراج مبلغ العملية
+      const cleanedForAmount = text
+        .replace(/(?:رقم|بطاقة|حسابك?)\s*[\dXx*]+/g, ' ')
+        .replace(/\b\d*[Xx*]{2,}\d*\b/g, ' ')
+        .replace(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*\d+(?:\.\d+)?\s*(?:OMR|ر\.ع\.?|SAR|ر\.س\.?|AED|د\.إ\.?|EGP|ج\.م\.?|USD|\$)?/gi, ' ')
+        .replace(/\b\d{2,4}[-/]\d{2}[-/]\d{2,4}\b/g, ' ')
+        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ');
+
+      const labeledAmount = cleanedForAmount.match(/(?:مبلغ|بمبلغ|بقيمة|قدرها)\s*(\d+(?:\.\d+)?)/);
+      const currencyAmount = cleanedForAmount.match(/(\d+(?:\.\d+)?)\s*(?:OMR|ر\.ع\.?|SAR|ر\.س\.?|AED|د\.إ\.?|EGP|ج\.م\.?|USD|\$)/i);
+      const fallbackAmount = cleanedForAmount.match(/(\d+(?:\.\d+)?)/);
+      const amount = labeledAmount ? parseFloat(labeledAmount[1])
+        : (currencyAmount ? parseFloat(currencyAmount[1])
+        : (fallbackAmount ? parseFloat(fallbackAmount[1]) : 10));
+
+      const isIncome = /(إيداع|تحويل وارد|راتب|استلام|أودع)/.test(text);
+      const type = isIncome ? 'income' : 'expense';
+
+      let category = isIncome ? 'تحويلات ومكافآت' : 'تسوق ومستلزمات';
+      if (isIncome && /راتب/.test(text)) category = 'راتب ثابت';
+      else if (isIncome && /(عمل حر|تصميم|مشروع)/.test(text)) category = 'عمل حر';
+      else if (!isIncome && /(مطعم|مقهى|قهوة|كافيه)/.test(text)) category = 'طعام ومقاهي';
+      else if (!isIncome && /(وقود|بنزين|محطة)/.test(text)) category = 'مواصلات ووقود';
+      else if (!isIncome && /(كهرباء|ماء|إيجار|إنترنت)/.test(text)) category = 'سكن وفواتير';
+      else if (!isIncome && /(صدقة|زكاة|تبرع|وقف|خيري)/.test(text)) category = 'الصدقات والزكاة';
+      else if (!isIncome && /(تحويل|حولت|محول)/.test(text)) category = 'تحويلات';
+      else if (!isIncome && /(HYPERMARKET|SUPERMARKET|MARKET|سوبرماركت|هايبرماركت|متجر)/i.test(text)) category = 'تسوق ومستلزمات';
+
+      const toAccountMatch = text.match(/لحساب\s*(?:بإسم|باسم)\s+(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+      const merchantAtMatch = text.match(/لدى\s+(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+      const fromPersonMatch = text.match(/من\s+(?!بطاقتك|حسابك)(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+      const note = toAccountMatch ? toAccountMatch[1].trim()
+        : (merchantAtMatch ? merchantAtMatch[1].trim()
+        : (fromPersonMatch ? fromPersonMatch[1].trim() : text.slice(0, 32)));
+
+      const savedRule = state.merchantRules[note.toLowerCase()];
+      if (savedRule) category = savedRule;
+
+      let txDate = `${state.month}-06`;
+      const dmyMatch = text.match(/(\d{2})-(\d{2})-(\d{4})/);
+      const ymdMatch = text.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (ymdMatch) {
+        txDate = `${ymdMatch[1]}-${ymdMatch[2]}-${ymdMatch[3]}`;
+      } else if (dmyMatch) {
+        txDate = `${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}`;
+      }
+
+      const txMonth = getFinancialCycle(txDate);
+      const monthSel = document.getElementById('monthSelect');
+      if (![...monthSel.options].some(o => o.value === txMonth)) {
+        const opt = document.createElement('option');
+        opt.value = txMonth;
+        opt.textContent = txMonth;
+        monthSel.appendChild(opt);
+      }
+      state.month = txMonth;
+      monthSel.value = txMonth;
+
+      state.transactions.push({
+        id: Date.now(),
+        month: txMonth,
+        type,
+        amount,
+        category,
+        note,
+        date: txDate
+      });
+      saveTransactions();
+      document.getElementById('smsInput').value = '';
+      smsModal.classList.add('hidden');
+      render();
+      showToast(`تم تسجيل ${isIncome ? 'دخل' : 'مصروف'} بتاريخ ${txDate}: ${formatMoney(amount)}`);
+    });
+
+    render();
+  </script>
+</body>
+</html>
