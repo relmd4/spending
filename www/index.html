@@ -20,90 +20,35 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-12">
-  <!-- Header -->
+<body class="min-h-screen pb-28">
+  <!-- Compact Single-Row Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
-          <i data-lucide="wallet" class="w-5 h-5"></i>
+    <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
         </div>
-        <div>
-          <h1 class="text-lg font-extrabold text-slate-900 leading-tight">مساري المالي</h1>
-          <p class="text-xs text-slate-500">نموذج أولي — من أين أتى الدخل وأين ذهبت المصاريف</p>
-        </div>
+        <h1 class="text-base font-extrabold text-slate-900 truncate">مساري المالي</h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="monthSelect" aria-label="اختر الشهر" class="bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="2027-03">دورة مارس 2027</option>
-          <option value="2027-02">دورة فبراير 2027</option>
-          <option value="2027-01">دورة يناير 2027</option>
-          <option value="2026-12" selected>دورة ديسمبر 2026</option>
-          <option value="2026-11">دورة نوفمبر 2026</option>
-          <option value="2026-10">دورة أكتوبر 2026</option>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="monthSelect" aria-label="اختر الشهر" class="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="2027-03">مارس 2027</option>
+          <option value="2027-02">فبراير 2027</option>
+          <option value="2027-01">يناير 2027</option>
+          <option value="2026-12" selected>ديسمبر 2026</option>
+          <option value="2026-11">نوفمبر 2026</option>
+          <option value="2026-10">أكتوبر 2026</option>
         </select>
 
-        <select id="cycleStartSelect" aria-label="بداية الشهر المالي" class="bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="1">بداية الدورة: يوم 1</option>
-          <option value="2">بداية الدورة: يوم 2</option>
-          <option value="3">بداية الدورة: يوم 3</option>
-          <option value="4">بداية الدورة: يوم 4</option>
-          <option value="5">بداية الدورة: يوم 5</option>
-          <option value="6">بداية الدورة: يوم 6</option>
-          <option value="7">بداية الدورة: يوم 7</option>
-          <option value="8">بداية الدورة: يوم 8</option>
-          <option value="9">بداية الدورة: يوم 9</option>
-          <option value="10">بداية الدورة: يوم 10</option>
-          <option value="11">بداية الدورة: يوم 11</option>
-          <option value="12">بداية الدورة: يوم 12</option>
-          <option value="13">بداية الدورة: يوم 13</option>
-          <option value="14">بداية الدورة: يوم 14</option>
-          <option value="15">بداية الدورة: يوم 15</option>
-          <option value="16">بداية الدورة: يوم 16</option>
-          <option value="17">بداية الدورة: يوم 17</option>
-          <option value="18">بداية الدورة: يوم 18</option>
-          <option value="19">بداية الدورة: يوم 19</option>
-          <option value="20">بداية الدورة: يوم 20</option>
-          <option value="21">بداية الدورة: يوم 21</option>
-          <option value="22">بداية الدورة: يوم 22</option>
-          <option value="23">بداية الدورة: يوم 23</option>
-          <option value="24">بداية الدورة: يوم 24</option>
-          <option value="25" selected>بداية الدورة: يوم 25</option>
-          <option value="26">بداية الدورة: يوم 26</option>
-          <option value="27">بداية الدورة: يوم 27</option>
-          <option value="28">بداية الدورة: يوم 28</option>
-          <option value="29">بداية الدورة: يوم 29</option>
-          <option value="30">بداية الدورة: يوم 30</option>
-          <option value="31">بداية الدورة: يوم 31</option>
-        </select>
-
-        <select id="currencySelect" aria-label="اختر العملة" class="bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="ر.ع.">ر.ع. (عماني)</option>
-          <option value="ر.س.">ر.س. (سعودي)</option>
-          <option value="د.إ.">د.إ. (إماراتي)</option>
-          <option value="ج.م.">ج.م. (مصري)</option>
-          <option value="$">$ (دولار)</option>
-        </select>
-
-        <button id="openBudgetsBtn" type="button" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-bold px-3 py-2 rounded-lg transition">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-          <span>حدود الميزانية</span>
+        <button id="openSmsBtn" type="button" title="لصق رسالة بنك" class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">
+          <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">رسالة بنك</span>
         </button>
 
-        <button id="openRecurringBtn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-2 rounded-lg transition">
-          <i data-lucide="repeat" class="w-4 h-4"></i>
-          <span>العمليات الثابتة</span>
-        </button>
-
-        <button id="openSmsBtn" type="button" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold px-3 py-2 rounded-lg transition">
-          <i data-lucide="message-square-text" class="w-4 h-4"></i>
-          <span>لصق رسالة بنك</span>
-        </button>
-
-        <button id="openAddBtn" type="button" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>إضافة عملية</span>
+        <button id="openAddBtn" type="button" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-xs transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>إضافة</span>
         </button>
       </div>
     </div>
@@ -113,43 +58,84 @@
     <!-- Toast -->
     <div id="toast" class="hidden fixed bottom-5 left-5 z-50 bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
-    <!-- KPI Strip -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-semibold text-slate-500">إجمالي المداخيل</span>
-          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-          </span>
+    <!-- VIEW 1: الرئيسية -->
+    <div id="view-home" class="space-y-4">
+    <!-- Unified Hero Summary Card (Tadbir-style) -->
+    <section class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold text-emerald-200">المتبقي حتى الراتب</span>
+          <div id="kpiNet" class="text-3xl font-extrabold text-white mt-0.5">0</div>
+          <p id="kpiSavingsRate" class="text-[11px] text-emerald-200 mt-0.5">نسبة الادخار: 0%</p>
         </div>
-        <div id="kpiIncome" class="text-2xl font-extrabold text-emerald-600">0</div>
-        <p id="kpiIncomeCount" class="text-xs text-slate-400 mt-1">0 عمليات دخل</p>
+        <span id="daysLeftBadge" class="text-xs font-bold bg-white/15 backdrop-blur-xs text-white px-3 py-1.5 rounded-full whitespace-nowrap">متبقي 0 يوماً</span>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-semibold text-slate-500">إجمالي المصاريف</span>
-          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-          </span>
+      <div class="grid grid-cols-2 divide-x divide-x-reverse divide-white/15 pt-1">
+        <div class="pl-3">
+          <div class="text-xs text-emerald-200">صرفت منذ الراتب</div>
+          <div id="kpiExpense" class="text-xl font-extrabold text-rose-300 mt-0.5">0</div>
+          <p id="kpiExpenseCount" class="text-[11px] text-emerald-200/80">0 عمليات صرف</p>
         </div>
-        <div id="kpiExpense" class="text-2xl font-extrabold text-rose-600">0</div>
-        <p id="kpiExpenseCount" class="text-xs text-slate-400 mt-1">0 عمليات صرف</p>
+        <div class="pr-4">
+          <div class="text-xs text-emerald-200">دخلك منذ الراتب</div>
+          <div id="kpiIncome" class="text-xl font-extrabold text-emerald-300 mt-0.5">0</div>
+          <p id="kpiIncomeCount" class="text-[11px] text-emerald-200/80">0 عمليات دخل</p>
+          <p id="kpiIncomeSplit" class="hidden text-[11px] font-semibold text-emerald-100 mt-0.5"></p>
+        </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-semibold text-slate-500">الصافي المتبقي</span>
-          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="scale" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="kpiNet" class="text-2xl font-extrabold text-slate-900">0</div>
-        <p id="kpiSavingsRate" class="text-xs text-slate-500 mt-1">نسبة الادخار: 0%</p>
-        <p id="kpiBankBalance" class="hidden text-xs font-bold text-indigo-600 mt-1"></p>
+      <div class="bg-white/10 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="kpiDailyAllow" class="font-bold text-white">تقدر تصرف اليوم: 0</span>
+        <span id="kpiBankBalance" class="hidden font-bold text-emerald-200"></span>
       </div>
     </section>
 
+    <!-- Compact Monthly Goal Quick Summary on Home -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">الهدف الشهري للتوفير</h2>
+          <span id="homeSavingBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0%</span>
+        </div>
+        <p id="homeSavingSummary" class="text-xs text-slate-500 mt-0.5 truncate">هدفك: 50 ر.ع. • المحقق: 0</p>
+      </div>
+      <button type="button" id="jumpToGoalsBtn" class="shrink-0 text-xs font-bold text-indigo-600 hover:underline">تعديل الهدف ←</button>
+    </section>
+
+    <!-- Weekly Spending Target ("الهدف الأسبوعي للصرف") -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">الهدف الأسبوعي للصرف</h2>
+          <p class="text-xs text-slate-500">تنبيه تلقائي عند 50% و80% وعند بلوغ الحد</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="weeklyLimitInput" class="text-xs font-bold text-slate-600">الحد الأسبوعي:</label>
+          <input id="weeklyLimitInput" type="number" step="any" min="0" placeholder="مثال: 10" class="w-24 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span id="weeklyCurrency" class="text-xs font-bold text-slate-500">ر.ع.</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <span id="weeklySpentText" class="text-slate-700">صرف آخر 7 أيام: 0</span>
+          <span id="weeklyAlertBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">ضمن الهدف</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="weeklyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="pt-1 flex items-center justify-between text-xs">
+        <span id="weeklyRemainingText" class="text-slate-500"></span>
+        <button type="button" id="jumpToTxBtn" class="font-bold text-indigo-600 hover:underline">عرض كل العمليات ←</button>
+      </div>
+    </section>
+    </div>
+
+    <!-- VIEW 4: الأهداف والتوفير -->
+    <div id="view-goals" class="hidden space-y-6">
     <!-- Saving Goal & Future Vision ("الادخار والرؤية") -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Saving Goal -->
@@ -177,6 +163,7 @@
             <div id="savingProgressBar" class="h-full bg-indigo-600 rounded-full transition-all" style="width:0%"></div>
           </div>
           <p id="safeToSpendText" class="text-xs text-slate-500 pt-1"></p>
+          <p id="projectedEndText" class="text-xs font-semibold text-slate-600"></p>
         </div>
       </div>
 
@@ -217,6 +204,10 @@
       </div>
     </section>
 
+    </div>
+
+    <!-- VIEW 3: التحليلات -->
+    <div id="view-analytics" class="hidden space-y-6">
     <!-- Core Two-Way Breakdown: Where Income Came From vs Where Expenses Went -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Income Sources -->
@@ -250,6 +241,24 @@
       </div>
     </section>
 
+    <!-- Daily Spending Bar Chart ("صرفك اليومي") -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">صرفك اليومي</h2>
+          <p id="dailyStatsText" class="text-xs text-slate-500">المتوسط اليومي وأعلى يوم صرف خلال الدورة</p>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">تتبع يومي</span>
+      </div>
+      <div class="relative h-48">
+        <canvas id="dailyChart"></canvas>
+      </div>
+    </section>
+
+    </div>
+
+    <!-- VIEW 2: العمليات -->
+    <div id="view-transactions" class="hidden space-y-6">
     <!-- Transactions Table / Log -->
     <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -262,6 +271,7 @@
             <button type="button" data-filter="all" class="px-3 py-1.5 rounded-md tab-active transition">الكل</button>
             <button type="button" data-filter="income" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">المداخيل</button>
             <button type="button" data-filter="expense" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">المصاريف</button>
+            <button type="button" data-filter="excluded" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">ما ينحسب</button>
           </div>
           <input id="searchInput" type="search" placeholder="ابحث عن جهة أو وصف..." class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <button id="resetDemoBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2 py-1.5 rounded-lg border border-slate-200 transition">
@@ -275,7 +285,112 @@
 
       <div id="transactionsList" class="divide-y divide-slate-100"></div>
     </section>
+    </div>
+    <!-- VIEW 5: الإعدادات -->
+    <div id="view-settings" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والعملة</h2>
+          <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة المستخدمة</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cycleStartSelect" class="block text-xs font-bold text-slate-700 mb-1">بداية الدورة المالية (يوم الراتب)</label>
+            <select id="cycleStartSelect" aria-label="بداية الشهر المالي" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">يوم 1</option>
+              <option value="2">يوم 2</option>
+              <option value="3">يوم 3</option>
+              <option value="4">يوم 4</option>
+              <option value="5">يوم 5</option>
+              <option value="6">يوم 6</option>
+              <option value="7">يوم 7</option>
+              <option value="8">يوم 8</option>
+              <option value="9">يوم 9</option>
+              <option value="10">يوم 10</option>
+              <option value="11">يوم 11</option>
+              <option value="12">يوم 12</option>
+              <option value="13">يوم 13</option>
+              <option value="14">يوم 14</option>
+              <option value="15">يوم 15</option>
+              <option value="16">يوم 16</option>
+              <option value="17">يوم 17</option>
+              <option value="18">يوم 18</option>
+              <option value="19">يوم 19</option>
+              <option value="20">يوم 20</option>
+              <option value="21">يوم 21</option>
+              <option value="22">يوم 22</option>
+              <option value="23">يوم 23</option>
+              <option value="24">يوم 24</option>
+              <option value="25" selected>يوم 25</option>
+              <option value="26">يوم 26</option>
+              <option value="27">يوم 27</option>
+              <option value="28">يوم 28</option>
+              <option value="29">يوم 29</option>
+              <option value="30">يوم 30</option>
+              <option value="31">يوم 31</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="currencySelect" class="block text-xs font-bold text-slate-700 mb-1">العملة</label>
+            <select id="currencySelect" aria-label="اختر العملة" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ر.ع.">ر.ع. (عماني)</option>
+              <option value="ر.س.">ر.س. (سعودي)</option>
+              <option value="د.إ.">د.إ. (إماراتي)</option>
+              <option value="ج.م.">ج.م. (مصري)</option>
+              <option value="$">$ (دولار)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">أدوات الميزانية والعمليات الثابتة</h2>
+          <p class="text-xs text-slate-500">ضبط السقف الشهري لكل فئة أو تسجيل الراتب والإيجار</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="openBudgetsBtn" type="button" class="flex items-center justify-between bg-amber-50 hover:bg-amber-100 text-amber-900 text-sm font-bold px-4 py-3 rounded-xl transition">
+            <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> حدود الميزانية الشهرية</span>
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+
+          <button id="openRecurringBtn" type="button" class="flex items-center justify-between bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-sm font-bold px-4 py-3 rounded-xl transition">
+            <span class="flex items-center gap-2"><i data-lucide="repeat" class="w-4 h-4"></i> القوالب الثابتة الشهرية</span>
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <!-- Floating Bottom Navigation Bar -->
+  <nav aria-label="التنقل الرئيسي" class="fixed bottom-3 inset-x-0 z-40 px-4 pointer-events-none">
+    <div class="max-w-lg mx-auto bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-full p-1.5 grid grid-cols-5 gap-1 pointer-events-auto">
+      <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-full bg-indigo-600 text-white transition">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold mt-0.5">الرئيسية</span>
+      </button>
+      <button type="button" data-nav="transactions" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-full text-slate-500 hover:text-slate-900 transition">
+        <i data-lucide="receipt-text" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold mt-0.5">العمليات</span>
+      </button>
+      <button type="button" data-nav="analytics" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-full text-slate-500 hover:text-slate-900 transition">
+        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold mt-0.5">التحليلات</span>
+      </button>
+      <button type="button" data-nav="goals" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-full text-slate-500 hover:text-slate-900 transition">
+        <i data-lucide="target" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold mt-0.5">الأهداف</span>
+      </button>
+      <button type="button" data-nav="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-full text-slate-500 hover:text-slate-900 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold mt-0.5">الإعدادات</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Modal: Add Transaction -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -288,9 +403,10 @@
       </div>
 
       <form id="addForm" class="space-y-3.5">
-        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="typeExpenseBtn" class="py-2 rounded-lg text-sm font-bold bg-rose-600 text-white transition">مصروف</button>
-          <button type="button" id="typeIncomeBtn" class="py-2 rounded-lg text-sm font-bold text-slate-600 transition">دخل</button>
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="typeExpenseBtn" class="py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition">مصروف</button>
+          <button type="button" id="typeIncomeBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">دخل</button>
+          <button type="button" id="typeExcludedBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">ما ينحسب</button>
         </div>
 
         <div>
@@ -299,8 +415,15 @@
         </div>
 
         <div>
-          <label for="txCategory" class="block text-xs font-bold text-slate-700 mb-1" id="txCategoryLabel">وجهة الصرف (الفئة)</label>
+          <div class="flex items-center justify-between mb-1">
+            <label for="txCategory" class="block text-xs font-bold text-slate-700" id="txCategoryLabel">وجهة الصرف (الفئة)</label>
+            <button type="button" id="toggleNewCatBtn" class="text-[11px] font-bold text-indigo-600 hover:underline">+ فئة جديدة</button>
+          </div>
           <select id="txCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <div id="newCatBox" class="hidden mt-2 flex gap-1.5">
+            <input id="newCatInput" type="text" placeholder="اسم الفئة الجديدة..." class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="saveNewCatBtn" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">إضافة</button>
+          </div>
         </div>
 
         <div>
@@ -390,8 +513,10 @@
   </div>
 
   <script>
-    const INCOME_CATEGORIES = ['راتب ثابت', 'عمل حر', 'استثمار وإيجار', 'تحويلات ومكافآت'];
-    const EXPENSE_CATEGORIES = ['سكن وفواتير', 'طعام ومقاهي', 'مواصلات ووقود', 'تسوق ومستلزمات', 'الصدقات والزكاة', 'تحويلات', 'التزامات وأقساط', 'ترفيه وصحة'];
+    const DEFAULT_INCOME_CATEGORIES = ['راتب ثابت', 'عمل حر', 'استثمار وإيجار', 'تحويلات ومكافآت'];
+    const DEFAULT_EXPENSE_CATEGORIES = ['سكن وفواتير', 'طعام ومقاهي', 'مواصلات ووقود', 'تسوق ومستلزمات', 'الصدقات والزكاة', 'تحويلات', 'التزامات وأقساط', 'ترفيه وصحة'];
+    const EXCLUDED_CATEGORIES = ['بين حساباتي', 'رصيد مرحّل / استرداد', 'تمويل مستلم'];
+    const CUSTOM_CATS_KEY = 'masari_custom_cats_v1';
 
     const INCOME_COLORS = ['#10b981', '#059669', '#34d399', '#6ee7b7'];
     const EXPENSE_COLORS = ['#f43f5e', '#fb7185', '#f97316', '#f59e0b', '#14b8a6', '#06b6d4', '#6366f1', '#8b5cf6'];
@@ -423,6 +548,7 @@
     const CYCLE_KEY = 'masari_cycle_start_v1';
     const SAVING_GOAL_KEY = 'masari_saving_goal_v1';
     const VISION_BASIS_KEY = 'masari_vision_basis_v1';
+    const WEEKLY_LIMIT_KEY = 'masari_weekly_limit_v1';
 
     const DEFAULT_BUDGETS = {
       'سكن وفواتير': 300,
@@ -453,6 +579,10 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
+    let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
+    let INCOME_CATEGORIES = [...DEFAULT_INCOME_CATEGORIES, ...(customCats.income || [])];
+    let EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...(customCats.expense || [])];
+
     let state = {
       transactions: loadTransactions(),
       budgets: loadJson(BUDGETS_KEY, DEFAULT_BUDGETS),
@@ -462,6 +592,8 @@
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
+      weeklyLimit: loadJson(WEEKLY_LIMIT_KEY, 10),
+      activeTab: 'home',
       month: '2026-12',
       currency: 'ر.ع.',
       filter: 'all',
@@ -471,6 +603,7 @@
 
     let incomeChartInst = null;
     let expenseChartInst = null;
+    let dailyChartInst = null;
 
     function loadTransactions() {
       try {
@@ -613,14 +746,24 @@
       const net = totalIncome - totalExpense;
       const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
 
+      const fixedSalary = incomes.filter(t => t.category === 'راتب ثابت').reduce((s, t) => s + Number(t.amount), 0);
+      const otherIncome = totalIncome - fixedSalary;
+
       document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
       document.getElementById('kpiIncomeCount').textContent = `${incomes.length} عمليات دخل`;
+      const splitEl = document.getElementById('kpiIncomeSplit');
+      if (totalIncome > 0) {
+        splitEl.textContent = `راتب ثابت: ${formatMoney(fixedSalary)} | أخرى: ${formatMoney(otherIncome)}`;
+        splitEl.classList.remove('hidden');
+      } else {
+        splitEl.classList.add('hidden');
+      }
       document.getElementById('kpiExpense').textContent = formatMoney(totalExpense);
       document.getElementById('kpiExpenseCount').textContent = `${expenses.length} عمليات صرف`;
 
       const kpiNet = document.getElementById('kpiNet');
       kpiNet.textContent = formatMoney(net);
-      kpiNet.className = `text-2xl font-extrabold ${net >= 0 ? 'text-indigo-700' : 'text-rose-600'}`;
+      kpiNet.className = `text-3xl font-extrabold mt-0.5 ${net >= 0 ? 'text-white' : 'text-rose-300'}`;
       document.getElementById('kpiSavingsRate').textContent = totalIncome > 0
         ? (net >= 0 ? `نسبة الادخار: ${savingsRate}%` : `عجز بنسبة ${Math.abs(savingsRate)}%`)
         : 'أضف دخلاً لحساب نسبة الادخار';
@@ -646,7 +789,32 @@
       document.getElementById('savingProgressBar').style.width = `${goalPct}%`;
       document.getElementById('savingProgressBar').className = `h-full rounded-full transition-all ${actualSaved >= goal && goal > 0 ? 'bg-emerald-500' : 'bg-indigo-600'}`;
 
+      // حساب الأيام المتبقية حتى الراتب والمسموح يومياً
+      const [cy, cm] = state.month.split('-').map(Number);
+      const startDay = state.cycleStartDay || 1;
+      let cycleStart, cycleEnd;
+      if (startDay <= 1) {
+        cycleStart = new Date(cy, cm - 1, 1);
+        cycleEnd = new Date(cy, cm, 0);
+      } else {
+        const prevM = cm === 1 ? 12 : cm - 1;
+        const prevY = cm === 1 ? cy - 1 : cy;
+        cycleStart = new Date(prevY, prevM - 1, startDay);
+        cycleEnd = new Date(cy, cm - 1, startDay - 1);
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const msDay = 86400000;
+      const daysTotal = Math.max(1, Math.round((cycleEnd - cycleStart) / msDay) + 1);
+      const daysPassed = Math.min(daysTotal, Math.max(1, Math.round((today - cycleStart) / msDay) + 1));
+      const daysLeft = Math.max(1, Math.round((cycleEnd - today) / msDay) + 1);
+      const avgDailySpend = totalExpense / daysPassed;
+
       const safeLeft = net - goal;
+      const dailyAllow = Math.max(0, safeLeft) / daysLeft;
+      document.getElementById('daysLeftBadge').textContent = `متبقي ${daysLeft} يوماً على الراتب`;
+      document.getElementById('kpiDailyAllow').textContent = `تقدر تصرف اليوم: ${formatMoney(dailyAllow)}`;
+
       const safeEl = document.getElementById('safeToSpendText');
       if (goal > 0) {
         safeEl.textContent = safeLeft >= 0
@@ -657,6 +825,64 @@
         safeEl.textContent = 'أدخل مبلغ التوفير الشهري المستهدف لحساب المتاح للصرف.';
         safeEl.className = 'text-xs text-slate-500 pt-1';
       }
+
+      const projectedEnd = totalIncome - (avgDailySpend * daysTotal);
+      document.getElementById('homeSavingBadge').textContent = goal > 0 ? `${goalPct}%` : 'غير محدد';
+      document.getElementById('homeSavingSummary').textContent = goal > 0
+        ? `هدفك: ${formatMoney(goal)} • المتوقع يوم الراتب: ${formatMoney(projectedEnd)}`
+        : 'اضغط لتحديد هدف التوفير الشهري';
+      const projEl = document.getElementById('projectedEndText');
+      if (totalIncome > 0) {
+        const diff = projectedEnd - goal;
+        projEl.textContent = diff >= 0
+          ? `المتوقع يوم الراتب: ${formatMoney(projectedEnd)} (يغطي هدف التوفير)`
+          : `المتوقع يوم الراتب: ${formatMoney(projectedEnd)} (ينقص ${formatMoney(Math.abs(diff))} عن الهدف)`;
+        projEl.className = `text-xs font-semibold ${diff >= 0 ? 'text-indigo-700' : 'text-amber-700'}`;
+      } else {
+        projEl.textContent = '';
+      }
+
+      // رسم صرفك اليومي بالأعمدة
+      const dailyMap = {};
+      expenses.forEach(t => {
+        dailyMap[t.date] = (dailyMap[t.date] || 0) + Number(t.amount);
+      });
+      const dailyEntries = Object.entries(dailyMap).sort((a, b) => a[0].localeCompare(b[0]));
+      let maxDay = null;
+      dailyEntries.forEach(([d, v]) => { if (!maxDay || v > maxDay[1]) maxDay = [d, v]; });
+      document.getElementById('dailyStatsText').textContent = maxDay
+        ? `أكبر يوم: ${maxDay[0]} (${formatMoney(maxDay[1])}) • المتوسط اليومي: ${formatMoney(avgDailySpend)}`
+        : 'لا توجد مصاريف مسجلة لهذه الدورة بعد';
+
+      const dCtx = document.getElementById('dailyChart').getContext('2d');
+      if (dailyChartInst) dailyChartInst.destroy();
+      dailyChartInst = new Chart(dCtx, {
+        type: 'bar',
+        data: {
+          labels: dailyEntries.length ? dailyEntries.map(e => e[0].slice(5)) : ['لا بيانات'],
+          datasets: [{
+            data: dailyEntries.length ? dailyEntries.map(e => e[1]) : [0],
+            backgroundColor: dailyEntries.length ? '#10b981' : '#e2e8f0',
+            borderRadius: 6,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: dailyEntries.length > 0,
+              callbacks: { label: (c) => ` ${formatMoney(c.parsed.y)}` }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
 
       let monthlyRate = goal;
       let cycleCount = 1;
@@ -686,6 +912,59 @@
         document.getElementById('visionNote').textContent = 'أدخل هدف توفير أو حقق فائضاً شهرياً لعرض الرؤية المستقبلية.';
       }
 
+      // حساب الهدف الأسبوعي للصرف (آخر 7 أيام)
+      const weekStart = new Date(today);
+      weekStart.setDate(today.getDate() - 6);
+      const weeklySpent = state.transactions
+        .filter(t => t.type === 'expense' && t.date)
+        .filter(t => {
+          const td = new Date(t.date + 'T00:00:00');
+          return td >= weekStart && td <= today;
+        })
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+
+      const wLimit = Math.max(0, Number(state.weeklyLimit) || 0);
+      const wInp = document.getElementById('weeklyLimitInput');
+      if (document.activeElement !== wInp) wInp.value = wLimit || '';
+      document.getElementById('weeklyCurrency').textContent = state.currency;
+      document.getElementById('weeklySpentText').textContent = `صرف آخر 7 أيام: ${formatMoney(weeklySpent)}`;
+
+      const wBar = document.getElementById('weeklyProgressBar');
+      const wBadge = document.getElementById('weeklyAlertBadge');
+      const wRem = document.getElementById('weeklyRemainingText');
+
+      if (wLimit > 0) {
+        const wPct = Math.round((weeklySpent / wLimit) * 100);
+        wBar.style.width = `${Math.min(wPct, 100)}%`;
+        const wLeft = wLimit - weeklySpent;
+        wRem.textContent = wLeft >= 0
+          ? `المتبقي من حد الأسبوع: ${formatMoney(wLeft)}`
+          : `تجاوزت الحد الأسبوعي بـ ${formatMoney(Math.abs(wLeft))}`;
+
+        if (wPct >= 100) {
+          wBar.className = 'h-full bg-rose-600 rounded-full transition-all';
+          wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700';
+          wBadge.textContent = `تجاوزت الحد (${wPct}%)`;
+        } else if (wPct >= 80) {
+          wBar.className = 'h-full bg-amber-500 rounded-full transition-all';
+          wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800';
+          wBadge.textContent = `تنبيه: اقتربت من الحد (${wPct}%)`;
+        } else if (wPct >= 50) {
+          wBar.className = 'h-full bg-sky-500 rounded-full transition-all';
+          wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700';
+          wBadge.textContent = `وصلت للنصف (${wPct}%)`;
+        } else {
+          wBar.className = 'h-full bg-emerald-500 rounded-full transition-all';
+          wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700';
+          wBadge.textContent = `ضمن الهدف (${wPct}%)`;
+        }
+      } else {
+        wBar.style.width = '0%';
+        wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+        wBadge.textContent = 'غير محدد';
+        wRem.textContent = 'أدخل سقف الصرف الأسبوعي لتفعيل التنبيهات.';
+      }
+
       const incomeEntries = groupByCategory(incomes);
       const expenseEntries = groupByCategory(expenses);
 
@@ -708,25 +987,32 @@
       } else {
         listEl.innerHTML = filtered.map(t => {
           const isInc = t.type === 'income';
+          const isExcl = t.type === 'excluded';
+          const iconBg = isExcl ? 'bg-slate-100 text-slate-500' : (isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600');
+          const iconName = isExcl ? 'arrow-left-right' : (isInc ? 'arrow-down-left' : 'arrow-up-right');
+          const amtColor = isExcl ? 'text-slate-500' : (isInc ? 'text-emerald-600' : 'text-rose-600');
+          const sign = isExcl ? '' : (isInc ? '+' : '-');
+          const catList = isExcl ? EXCLUDED_CATEGORIES : (isInc ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
           return `
             <div class="py-3 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
-                  <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}">
+                  <i data-lucide="${iconName}" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
                   <div class="text-sm font-bold text-slate-900 truncate">${t.note}</div>
                   <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
                     <select data-cat-id="${t.id}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                      ${(isInc ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${c}</option>`).join('')}
+                      ${catList.map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
+                    ${isExcl ? '<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">لا ينحسب</span>' : ''}
                     <span class="whitespace-nowrap">${t.date}</span>
                   </div>
                 </div>
               </div>
               <div class="flex items-center gap-3 shrink-0">
-                <span class="text-sm font-extrabold ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
-                  ${isInc ? '+' : '-'}${formatMoney(t.amount)}
+                <span class="text-sm font-extrabold ${amtColor}">
+                  ${sign}${formatMoney(t.amount)}
                 </span>
                 <button type="button" data-delete-id="${t.id}" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition" title="حذف">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -742,19 +1028,20 @@
     function updateCategoryDropdown() {
       const sel = document.getElementById('txCategory');
       const label = document.getElementById('txCategoryLabel');
-      const cats = state.formType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-      label.textContent = state.formType === 'income' ? 'مصدر الدخل (الفئة)' : 'وجهة الصرف (الفئة)';
+      const cats = state.formType === 'income' ? INCOME_CATEGORIES
+        : (state.formType === 'excluded' ? EXCLUDED_CATEGORIES : EXPENSE_CATEGORIES);
+      label.textContent = state.formType === 'income' ? 'مصدر الدخل (الفئة)'
+        : (state.formType === 'excluded' ? 'تصنيف (ما ينحسب)' : 'وجهة الصرف (الفئة)');
       sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      document.getElementById('toggleNewCatBtn').classList.toggle('hidden', state.formType === 'excluded');
 
       const expBtn = document.getElementById('typeExpenseBtn');
       const incBtn = document.getElementById('typeIncomeBtn');
-      if (state.formType === 'expense') {
-        expBtn.className = 'py-2 rounded-lg text-sm font-bold bg-rose-600 text-white transition';
-        incBtn.className = 'py-2 rounded-lg text-sm font-bold text-slate-600 transition';
-      } else {
-        incBtn.className = 'py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white transition';
-        expBtn.className = 'py-2 rounded-lg text-sm font-bold text-slate-600 transition';
-      }
+      const excBtn = document.getElementById('typeExcludedBtn');
+      expBtn.className = state.formType === 'expense' ? 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+      incBtn.className = state.formType === 'income' ? 'py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+      excBtn.className = state.formType === 'excluded' ? 'py-2 rounded-lg text-xs font-bold bg-slate-700 text-white transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
     }
 
     // Event Listeners
@@ -909,6 +1196,34 @@
       render();
     });
 
+        function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['home', 'transactions', 'analytics', 'goals', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-full bg-indigo-600 text-white transition'
+          : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-full text-slate-500 hover:text-slate-900 transition';
+      });
+      if (tabName === 'analytics') render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+    });
+
+    document.getElementById('jumpToTxBtn').addEventListener('click', () => switchTab('transactions'));
+    document.getElementById('jumpToGoalsBtn').addEventListener('click', () => switchTab('goals'));
+
+    document.getElementById('weeklyLimitInput').addEventListener('input', (e) => {
+      state.weeklyLimit = Math.max(0, parseFloat(e.target.value) || 0);
+      saveJson(WEEKLY_LIMIT_KEY, state.weeklyLimit);
+      render();
+    });
+
     document.getElementById('currencySelect').addEventListener('change', (e) => {
       state.currency = e.target.value;
       render();
@@ -1013,6 +1328,31 @@
     document.getElementById('typeIncomeBtn').addEventListener('click', () => {
       state.formType = 'income';
       updateCategoryDropdown();
+    });
+    document.getElementById('typeExcludedBtn').addEventListener('click', () => {
+      state.formType = 'excluded';
+      updateCategoryDropdown();
+    });
+    document.getElementById('toggleNewCatBtn').addEventListener('click', () => {
+      document.getElementById('newCatBox').classList.toggle('hidden');
+    });
+    document.getElementById('saveNewCatBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newCatInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (state.formType === 'income' && !INCOME_CATEGORIES.includes(name)) {
+        INCOME_CATEGORIES.push(name);
+        customCats.income.push(name);
+      } else if (state.formType === 'expense' && !EXPENSE_CATEGORIES.includes(name)) {
+        EXPENSE_CATEGORIES.push(name);
+        customCats.expense.push(name);
+      }
+      saveJson(CUSTOM_CATS_KEY, customCats);
+      inp.value = '';
+      document.getElementById('newCatBox').classList.add('hidden');
+      updateCategoryDropdown();
+      document.getElementById('txCategory').value = name;
+      showToast(`تمت إضافة الفئة: ${name}`);
     });
 
     document.getElementById('addForm').addEventListener('submit', (e) => {
