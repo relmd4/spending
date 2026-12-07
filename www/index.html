@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.4" />
+  <meta name="app-version" content="v2.5" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -344,7 +344,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.4</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.5</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -984,6 +984,7 @@
     }
 
     function render() {
+      const isEn = state.lang === 'en';
       document.getElementById('cycleStartSelect').value = String(state.cycleStartDay);
       const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
       const allIncomes = monthTx.filter(t => t.type === 'income');
@@ -1013,7 +1014,6 @@
       const fixedSalary = incomes.filter(t => t.category === 'راتب ثابت').reduce((s, t) => s + Number(t.amount), 0);
       const otherIncome = totalIncome - fixedSalary;
 
-      const isEn = state.lang === 'en';
       document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
       document.getElementById('kpiIncomeCount').textContent = isEn ? `${incomes.length} income entries` : `${incomes.length} عمليات دخل`;
       const splitEl = document.getElementById('kpiIncomeSplit');
