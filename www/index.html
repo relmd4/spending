@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.3" />
+  <meta name="app-version" content="v2.4" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -344,7 +344,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.3</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.4</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -516,7 +516,11 @@
             <label for="txCategory" class="block text-xs font-bold text-slate-700" id="txCategoryLabel">وجهة الصرف (الفئة)</label>
             <button type="button" id="toggleNewCatBtn" class="text-[11px] font-bold text-indigo-600 hover:underline">+ فئة جديدة</button>
           </div>
-          <select id="txCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <input id="txCategory" type="hidden" value="تسوق ومستلزمات" />
+          <button type="button" id="txCategoryPickerBtn" class="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800">
+            <span id="txCategoryBtnText">تسوق ومستلزمات</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+          </button>
           <div id="newCatBox" class="hidden mt-2 space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
             <select id="newCatParentSelect" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"></select>
             <div class="flex gap-1.5">
@@ -676,6 +680,20 @@
           حفظ الرصيد
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Accordion Category Picker (clean collapsed main categories) -->
+  <div id="categoryPickerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 id="catPickerTitle" class="text-base font-extrabold text-slate-900">اختر الفئة</h3>
+        <button type="button" id="closeCatPickerBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <input id="catPickerSearch" type="search" placeholder="ابحث عن فئة..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div id="catPickerList" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
     </div>
   </div>
 
@@ -1284,16 +1302,10 @@
                 <div class="min-w-0 flex-1">
                   <div class="text-sm font-bold text-slate-900 truncate">${t.note}</div>
                   <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <select data-cat-id="${t.id}" class="max-w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                      ${(isExcl || isInc)
-                        ? catList.map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${trCat(c)}</option>`).join('')
-                        : EXPENSE_CATEGORIES.map(main => {
-                            const subs = subCats[main] || [];
-                            if (!subs.length) return `<option value="${main}" ${main === t.category ? 'selected' : ''}>${trCat(main)}</option>`;
-                            return `<optgroup label="${trCat(main)}"><option value="${main}" ${main === t.category ? 'selected' : ''}>${trCat(main)}</option>${subs.map(sub => `<option value="${sub}" ${sub === t.category ? 'selected' : ''}>↳ ${trCat(sub)}</option>`).join('')}</optgroup>`;
-                          }).join('')
-                      }
-                    </select>
+                    <button type="button" data-pick-cat="${t.id}" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs transition">
+                      <span>${trCat(t.category)}</span>
+                      <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                    </button>
                     ${isExcl ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Excluded' : 'لا ينحسب'}</span>` : ''}
                     <span class="whitespace-nowrap">${t.date}</span>
                   </div>
@@ -1319,6 +1331,7 @@
 
     function updateCategoryDropdown() {
       const sel = document.getElementById('txCategory');
+      const btnTxt = document.getElementById('txCategoryBtnText');
       const label = document.getElementById('txCategoryLabel');
       label.textContent = state.formType === 'income'
         ? (state.lang === 'en' ? 'Income Source' : 'مصدر الدخل (الفئة)')
@@ -1326,16 +1339,12 @@
           ? (state.lang === 'en' ? 'Excluded Category' : 'تصنيف (ما ينحسب)')
           : (state.lang === 'en' ? 'Expense Category' : 'وجهة الصرف (الفئة)'));
 
-      if (state.formType === 'expense') {
-        sel.innerHTML = EXPENSE_CATEGORIES.map(main => {
-          const subs = subCats[main] || [];
-          if (!subs.length) return `<option value="${main}">${trCat(main)}</option>`;
-          return `<optgroup label="${trCat(main)}"><option value="${main}">${trCat(main)}</option>${subs.map(sub => `<option value="${sub}">↳ ${trCat(sub)}</option>`).join('')}</optgroup>`;
-        }).join('');
-      } else {
-        const cats = state.formType === 'income' ? INCOME_CATEGORIES : EXCLUDED_CATEGORIES;
-        sel.innerHTML = cats.map(c => `<option value="${c}">${trCat(c)}</option>`).join('');
+      const validList = state.formType === 'income' ? INCOME_CATEGORIES
+        : (state.formType === 'excluded' ? EXCLUDED_CATEGORIES : getAllExpenseOptions());
+      if (!validList.includes(sel.value)) {
+        sel.value = validList[0] || '';
       }
+      if (btnTxt) btnTxt.textContent = trCat(sel.value);
 
       const parentSel = document.getElementById('newCatParentSelect');
       if (parentSel) {
@@ -1652,7 +1661,23 @@
 
     let editingTxId = null;
     document.getElementById('transactionsList').addEventListener('click', (e) => {
-      if (e.target.closest('select[data-cat-id]')) return;
+      const pickBtn = e.target.closest('button[data-pick-cat]');
+      if (pickBtn) {
+        const id = Number(pickBtn.dataset.pickCat);
+        const tx = state.transactions.find(t => t.id === id);
+        if (tx) openCategoryPicker(tx.type, tx.category, (chosen) => {
+          tx.category = chosen;
+          const key = tx.note.trim().toLowerCase();
+          if (key) {
+            state.merchantRules[key] = chosen;
+            saveJson(RULES_KEY, state.merchantRules);
+          }
+          saveTransactions();
+          render();
+          showToast(state.lang === 'en' ? `Updated: ${trCat(chosen)}` : `تم تحديث الفئة: ${chosen}`);
+        });
+        return;
+      }
       const editBtn = e.target.closest('button[data-edit-id]');
       if (editBtn) {
         const id = Number(editBtn.dataset.editId);
@@ -1662,7 +1687,7 @@
         state.formType = tx.type;
         updateCategoryDropdown();
         document.getElementById('txAmount').value = tx.amount;
-        document.getElementById('txCategory').value = tx.category;
+        document.getElementById('txCategory').value = tx.category; document.getElementById('txCategoryBtnText').textContent = trCat(tx.category);
         document.getElementById('txNote').value = tx.note;
         document.getElementById('txDate').value = tx.date;
         addModal.classList.remove('hidden');
@@ -1813,7 +1838,7 @@
       inp.value = '';
       document.getElementById('newCatBox').classList.add('hidden');
       updateCategoryDropdown();
-      document.getElementById('txCategory').value = name;
+      document.getElementById('txCategory').value = name; document.getElementById('txCategoryBtnText').textContent = trCat(name);
       showToast(state.lang === 'en' ? `Added: ${name}` : `تمت إضافة: ${name}`);
     });
 
@@ -2502,6 +2527,103 @@
       state.carryover = Math.max(0, parseFloat(e.target.value) || 0);
       saveJson(CARRYOVER_KEY, state.carryover);
       render();
+    });
+
+    const categoryPickerModal = document.getElementById('categoryPickerModal');
+    let pickerCallback = null;
+    let pickerType = 'expense';
+    let pickerSelected = '';
+    let expandedMainCat = null;
+
+    function renderCategoryPicker() {
+      const isEn = state.lang === 'en';
+      document.getElementById('catPickerTitle').textContent = isEn ? 'Choose Category' : 'اختر الفئة';
+      const searchInp = document.getElementById('catPickerSearch');
+      searchInp.placeholder = isEn ? 'Search category...' : 'ابحث عن فئة...';
+      const q = searchInp.value.trim().toLowerCase();
+      const listEl = document.getElementById('catPickerList');
+
+      if (pickerType !== 'expense') {
+        const list = pickerType === 'income' ? INCOME_CATEGORIES : EXCLUDED_CATEGORIES;
+        listEl.innerHTML = list
+          .filter(c => !q || trCat(c).toLowerCase().includes(q) || c.toLowerCase().includes(q))
+          .map(c => `
+            <button type="button" data-pick-val="${c}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-bold transition ${c === pickerSelected ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100'}">
+              <span>${trCat(c)}</span>
+              ${c === pickerSelected ? '<span>✓</span>' : ''}
+            </button>
+          `).join('');
+        return;
+      }
+
+      listEl.innerHTML = EXPENSE_CATEGORIES.map(main => {
+        const subs = subCats[main] || [];
+        const matchesMain = !q || trCat(main).toLowerCase().includes(q) || main.toLowerCase().includes(q);
+        const matchingSubs = subs.filter(sub => !q || trCat(sub).toLowerCase().includes(q) || sub.toLowerCase().includes(q));
+        if (q && !matchesMain && !matchingSubs.length) return '';
+
+        const isOpen = q ? matchingSubs.length > 0 : (expandedMainCat === main || subs.includes(pickerSelected));
+        const hasSubs = subs.length > 0;
+
+        return `
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <div class="flex items-center justify-between px-3 py-2.5">
+              <button type="button" data-pick-val="${main}" class="flex-1 text-right rtl:text-right ltr:text-left text-xs font-extrabold ${pickerSelected === main ? 'text-indigo-700' : 'text-slate-900'}">
+                ${trCat(main)}
+              </button>
+              ${hasSubs ? `
+                <button type="button" data-toggle-main="${main}" class="px-2 py-1 text-xs font-bold text-slate-500 hover:text-indigo-600 rounded-lg bg-white border border-slate-200">
+                  ${isOpen ? '▲' : `▼ (${subs.length})`}
+                </button>
+              ` : ''}
+            </div>
+            ${(hasSubs && isOpen) ? `
+              <div class="border-t border-slate-200 bg-white p-2 flex flex-wrap gap-1.5">
+                ${(q ? matchingSubs : subs).map(sub => `
+                  <button type="button" data-pick-val="${sub}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${pickerSelected === sub ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    ${trCat(sub)}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCategoryPicker(type, currentCat, cb) {
+      pickerType = type;
+      pickerSelected = currentCat;
+      expandedMainCat = getMainCategory(currentCat);
+      pickerCallback = cb;
+      document.getElementById('catPickerSearch').value = '';
+      renderCategoryPicker();
+      categoryPickerModal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeCatPickerBtn').addEventListener('click', () => categoryPickerModal.classList.add('hidden'));
+    document.getElementById('catPickerSearch').addEventListener('input', renderCategoryPicker);
+    document.getElementById('catPickerList').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('button[data-toggle-main]');
+      if (toggleBtn) {
+        const m = toggleBtn.dataset.toggleMain;
+        expandedMainCat = expandedMainCat === m ? null : m;
+        renderCategoryPicker();
+        return;
+      }
+      const valBtn = e.target.closest('button[data-pick-val]');
+      if (valBtn) {
+        const chosen = valBtn.dataset.pickVal;
+        categoryPickerModal.classList.add('hidden');
+        if (pickerCallback) pickerCallback(chosen);
+      }
+    });
+
+    document.getElementById('txCategoryPickerBtn').addEventListener('click', () => {
+      openCategoryPicker(state.formType, document.getElementById('txCategory').value, (chosen) => {
+        document.getElementById('txCategory').value = chosen;
+        document.getElementById('txCategoryBtnText').textContent = trCat(chosen);
+      });
     });
 
     syncLatestSmsBalance();
