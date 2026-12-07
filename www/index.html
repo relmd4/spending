@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.2" />
+  <meta name="app-version" content="v2.3" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -112,6 +112,7 @@
           <span class="text-xs font-semibold text-emerald-200">المتبقي حتى الراتب</span>
           <div id="kpiNet" class="text-3xl font-extrabold text-white mt-0.5">0</div>
           <p id="kpiSavingsRate" class="text-[11px] text-emerald-200 mt-0.5">نسبة الادخار: 0%</p>
+          <p id="kpiCarryoverNote" class="hidden text-[11px] text-emerald-100/90 mt-0.5"></p>
         </div>
         <span id="daysLeftBadge" class="text-xs font-bold bg-white/15 backdrop-blur-xs text-white px-3 py-1.5 rounded-full whitespace-nowrap">متبقي 0 يوماً</span>
       </div>
@@ -343,7 +344,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.2</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.3</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -409,6 +410,11 @@
               <option value="ج.م.">ج.م. (مصري)</option>
               <option value="$">$ (دولار)</option>
             </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="carryoverInput" class="block text-xs font-bold text-slate-700 mb-1">رصيد سابق مرحّل (يُجمع مع المتبقي حتى الراتب فقط)</label>
+            <input id="carryoverInput" type="number" step="any" min="0" placeholder="مثال: 2.943" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
       </section>
@@ -749,6 +755,7 @@
     }
 
     const BANK_BAL_DATE_KEY = 'masari_bank_bal_date_v1';
+    const CARRYOVER_KEY = 'masari_carryover_v1';
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
     let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
     // إزالة أي تكرار بين الفئات المخصصة والفئات الفرعية
@@ -784,6 +791,7 @@
       recurring: loadJson(RECURRING_KEY, DEFAULT_RECURRING),
       bankBalance: loadJson(BANK_BALANCE_KEY, null),
       bankBalanceDate: loadJson(BANK_BAL_DATE_KEY, ''),
+      carryover: loadJson(CARRYOVER_KEY, 0),
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -969,7 +977,19 @@
       const totalRefunds = refunds.reduce((s, t) => s + Number(t.amount), 0);
       const rawExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
       const totalExpense = Math.max(0, rawExpense - totalRefunds);
-      const net = totalIncome - totalExpense;
+      const carryover = Math.max(0, Number(state.carryover) || 0);
+      const net = (totalIncome + carryover) - totalExpense;
+      const carryInp = document.getElementById('carryoverInput');
+      if (carryInp && document.activeElement !== carryInp) carryInp.value = carryover || '';
+      const carryNote = document.getElementById('kpiCarryoverNote');
+      if (carryNote) {
+        if (carryover > 0) {
+          carryNote.textContent = isEn ? `Includes carryover: ${formatMoney(carryover)}` : `يشمل رصيداً مرحّلاً: ${formatMoney(carryover)}`;
+          carryNote.classList.remove('hidden');
+        } else {
+          carryNote.classList.add('hidden');
+        }
+      }
       const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
 
       const fixedSalary = incomes.filter(t => t.category === 'راتب ثابت').reduce((s, t) => s + Number(t.amount), 0);
@@ -2184,6 +2204,7 @@
       setTxt('#lblLanguage', t.lblLanguage);
       setTxt('label[for="cycleStartSelect"]', t.cycleLbl);
       setTxt('label[for="currencySelect"]', t.currencyLbl);
+      setTxt('label[for="carryoverInput"]', isEn ? 'Carryover Balance (added to Remaining only)' : 'رصيد سابق مرحّل (يُجمع مع المتبقي حتى الراتب فقط)');
       setTxt('#view-settings section:nth-child(2) h2', t.toolsTitle);
       setTxt('#view-settings section:nth-child(2) p', t.toolsSub);
       setTxt('#openBudgetsBtn span', t.budgetsBtn);
@@ -2461,6 +2482,29 @@
       }
     });
 
+    function syncLatestSmsBalance() {
+      const smsWithBal = state.transactions
+        .filter(t => t.rawSms && /(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(?:OMR|SAR|AED|USD|EGP)?\s*(\d+(?:\.\d+)?)/i.test(t.rawSms))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      if (!smsWithBal.length) return;
+      const latest = smsWithBal[0];
+      const m = latest.rawSms.match(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(?:OMR|SAR|AED|USD|EGP)?\s*(\d+(?:\.\d+)?)/i);
+      if (!m) return;
+      if (!state.bankBalanceDate || latest.date > state.bankBalanceDate) {
+        state.bankBalance = parseFloat(m[1]);
+        state.bankBalanceDate = latest.date;
+        saveJson(BANK_BALANCE_KEY, state.bankBalance);
+        saveJson(BANK_BAL_DATE_KEY, state.bankBalanceDate);
+      }
+    }
+
+    document.getElementById('carryoverInput').addEventListener('input', (e) => {
+      state.carryover = Math.max(0, parseFloat(e.target.value) || 0);
+      saveJson(CARRYOVER_KEY, state.carryover);
+      render();
+    });
+
+    syncLatestSmsBalance();
     applyTheme(state.theme);
     applyLanguage(state.lang);
     render();
