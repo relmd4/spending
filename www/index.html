@@ -18,7 +18,51 @@
       background-color: #0f172a;
       color: #ffffff;
     }
+    body.dark-mode {
+      background-color: #000000 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode header,
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/95 {
+      background-color: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #1f2937 !important;
+      border-color: #374151 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-slate-700 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1f2937 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #1f2937 !important;
+      border-color: #374151 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .tab-active {
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+    }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body class="min-h-screen pb-28">
   <!-- Compact Single-Row Header -->
@@ -289,9 +333,20 @@
     <!-- VIEW 5: الإعدادات -->
     <div id="view-settings" class="hidden space-y-4">
       <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والعملة</h2>
-          <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة المستخدمة</p>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
+            <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.1</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
+          <span class="text-xs font-bold text-slate-700">مظهر التطبيق</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+            <button type="button" id="themeLightBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">فاتح</button>
+            <button type="button" id="themeDarkBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">داكن</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -475,6 +530,13 @@
         <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم خصم 14.500 ر.ع من بطاقتك لدى مطعم ومقهى الواحة">مثال مصروف مطعم</button>
         <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم إيداع مبلغ 250 ر.ع في حسابك من تصميم موقع عمل حر">مثال إيداع دخل</button>
       </div>
+      <div class="flex items-center justify-between gap-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2.5">
+        <span id="ocrStatusText" class="text-xs text-slate-600 font-semibold">أو ارفع صورة فاتورة / لقطة شاشة:</span>
+        <label class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition">
+          <span>اختيار صورة</span>
+          <input id="smsImageInput" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
       <textarea id="smsInput" rows="3" placeholder="اكتب أو الصق رسالة البنك هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
       <button type="button" id="parseSmsBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
         تحليل وإضافة تلقائياً
@@ -568,6 +630,7 @@
     const SAVING_GOAL_KEY = 'masari_saving_goal_v1';
     const VISION_BASIS_KEY = 'masari_vision_basis_v1';
     const WEEKLY_LIMIT_KEY = 'masari_weekly_limit_v1';
+    const THEME_KEY = 'masari_theme_v1';
 
     const DEFAULT_BUDGETS = {
       'سكن وفواتير': 300,
@@ -613,6 +676,7 @@
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
       weeklyLimit: loadJson(WEEKLY_LIMIT_KEY, 10),
       activeTab: 'home',
+      theme: loadJson(THEME_KEY, 'light'),
       month: '2026-12',
       currency: 'ر.ع.',
       filter: 'all',
@@ -1116,7 +1180,58 @@
             INCOME_CATEGORIES = [...DEFAULT_INCOME_CATEGORIES, ...(customCats.income || [])];
             EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...(customCats.expense || [])];
           }
-          render();
+          function applyTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      document.body.classList.toggle('dark-mode', state.theme === 'dark');
+      const lightBtn = document.getElementById('themeLightBtn');
+      const darkBtn = document.getElementById('themeDarkBtn');
+      if (state.theme === 'dark') {
+        darkBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        lightBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 transition';
+      } else {
+        lightBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        darkBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+      }
+      saveJson(THEME_KEY, state.theme);
+    }
+
+    document.getElementById('themeLightBtn').addEventListener('click', () => applyTheme('light'));
+    document.getElementById('themeDarkBtn').addEventListener('click', () => applyTheme('dark'));
+
+    document.getElementById('smsImageInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('ocrStatusText');
+      if (!window.Tesseract) {
+        showToast('ميزة قراءة الصور تحتاج اتصالاً بالإنترنت');
+        e.target.value = '';
+        return;
+      }
+      statusEl.textContent = 'جاري قراءة النص من الصورة...';
+      try {
+        const result = await window.Tesseract.recognize(file, 'ara+eng', {
+          logger: (m) => {
+            if (m.status === 'recognizing text' && m.progress) {
+              statusEl.textContent = `جاري القراءة... ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+        const extracted = (result && result.data && result.data.text) ? result.data.text.trim() : '';
+        if (extracted) {
+          document.getElementById('smsInput').value = extracted;
+          statusEl.textContent = 'تم استخراج النص! راجعه ثم اضغط تحليل:';
+          showToast('تم استخراج النص من الصورة بنجاح');
+        } else {
+          statusEl.textContent = 'لم يتم العثور على نص واضح في الصورة.';
+        }
+      } catch (err) {
+        statusEl.textContent = 'تعذر قراءة الصورة (تأكد من الاتصال بالإنترنت).';
+      }
+      e.target.value = '';
+    });
+
+    applyTheme(state.theme);
+    render();
           showToast('تم استرجاع النسخة الاحتياطية بنجاح');
         } catch (err) {
           showToast('تعذر قراءة ملف النسخة الاحتياطية');
