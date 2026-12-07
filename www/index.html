@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v1.7" />
+  <meta name="app-version" content="v1.8" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -340,7 +340,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.7</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.8</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -1711,7 +1711,7 @@
         .replace(/\r/g, '\n')
         .replace(/Sender\s+can['’]?t\s+accept\s+replies[\s\S]*/i, '');
       const parts = normalizedRaw
-        .split(/(?=زبوننا\s+الكريم|زبوننا\s+العزيز|تم\s+استلام|تم\s+إيداع|حسابكم|0101[\dXx*]{5,}|Transaction\s+for)/gi)
+        .split(/(?=زبوننا\s+الكريم|زبوننا\s+العزيز|تم\s+استلام|تم\s+إيداع|حسابكم|Transaction\s+for)/gi)
         .map(p => p.replace(/\s+/g, ' ').trim())
         .filter(p => p.length > 15);
       const messages = (parts.length ? parts : [normalizedRaw.replace(/\s+/g, ' ').trim()])
@@ -1738,6 +1738,9 @@
 
         // 2. تنظيف النص من أرقام الحسابات والبطاقات والرصيد والتواريخ والأوقات قبل استخراج المبلغ
         const cleaned = text
+          .replace(/\b0MR\b/gi, 'OMR')
+          .replace(/\b0101[\dXx*]+\b/gi, ' ')
+          .replace(/\b\d{6,}\b/g, ' ')
           .replace(/(?:رقم|بطاقة|حسابكم?|ending\s+with)\s*[\dXx*]+/gi, ' ')
           .replace(/\b\d*[Xx*]{2,}\d*\b/g, ' ')
           .replace(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(?:OMR|SAR|AED|USD|EGP)?\s*\d+(?:\.\d+)?\s*(?:OMR|ر\.ع\.?|SAR|ر\.س\.?|AED|د\.إ\.?|EGP|ج\.م\.?|USD|\$)?/gi, ' ')
@@ -1775,7 +1778,7 @@
         // 4. تحديد الوصف/المتجر بدقة حسب قوالب بنك ظفار
         const toAccountMatch = text.match(/لحساب\s*(?:بإسم|باسم)\s+(.+?)(?=\s+(?:الرصيد|بتاريخ|$))/);
         const transferToMatch = text.match(/إلى\s+(.+?)\s+لدى\s+/);
-        const fromPersonMatch = text.match(/من\s+(?!بطاقتك|حسابك)(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+        const fromPersonMatch = isIncome ? text.match(/(?:من|النقال\s+من)\s+(?!بطاقتك|حسابك)(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/) : null;
         const reversedAtMatch = text.match(/at\s+(.+?)\s+through\s+your/i);
 
         let note = '';
