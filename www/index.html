@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v1.9" />
+  <meta name="app-version" content="v2.1" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -133,7 +133,10 @@
 
       <div class="bg-white/10 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span id="kpiDailyAllow" class="font-bold text-white">تقدر تصرف اليوم: 0</span>
-        <span id="kpiBankBalance" class="hidden font-bold text-emerald-200"></span>
+        <button type="button" id="editBankBalBtn" class="inline-flex items-center gap-1 font-bold text-emerald-200 hover:text-white underline decoration-dotted transition">
+          <span id="kpiBankBalance">تحديد الرصيد البنكي</span>
+          <i data-lucide="pencil" class="w-3 h-3"></i>
+        </button>
       </div>
     </section>
 
@@ -340,7 +343,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.9</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.1</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -651,8 +654,27 @@
     </div>
   </div>
 
+  <!-- Modal: Edit Available Bank Balance -->
+  <div id="bankBalanceModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="bbModalTitle" class="text-base font-extrabold text-slate-900">تعديل الرصيد البنكي المتاح</h3>
+        <button type="button" id="closeBbBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="bbModalHint" class="text-xs text-slate-500">إذا نقص الرصيد عن السابق، سيُضاف الفرق تلقائياً كخصم في سجل العمليات لتصنفه بنفسك.</p>
+      <form id="bankBalanceForm" class="space-y-3">
+        <input id="bankBalanceInput" type="number" step="any" min="0" required placeholder="أدخل الرصيد الحالي..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" id="saveBbBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition">
+          حفظ الرصيد
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
-    const DEFAULT_INCOME_CATEGORIES = ['راتب ثابت', 'عمل حر', 'استثمار وإيجار', 'تحويلات ومكافآت'];
+    const DEFAULT_INCOME_CATEGORIES = ['راتب ثابت', 'عمل حر', 'استثمار وإيجار', 'تحويلات ومكافآت', 'مبلغ مسترد'];
     const DEFAULT_EXPENSE_CATEGORIES = ['سكن وفواتير', 'طعام ومقاهي', 'مواصلات ووقود', 'تسوق ومستلزمات', 'الصدقات والزكاة', 'تحويلات', 'التزامات وأقساط', 'ترفيه وصحة'];
     const EXCLUDED_CATEGORIES = ['بين حساباتي', 'رصيد مرحّل / استرداد', 'تمويل مستلم'];
     const CUSTOM_CATS_KEY = 'masari_custom_cats_v1';
@@ -726,10 +748,16 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
+    const BANK_BAL_DATE_KEY = 'masari_bank_bal_date_v1';
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
     let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
-    let INCOME_CATEGORIES = [...DEFAULT_INCOME_CATEGORIES, ...(customCats.income || [])];
-    let EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...(customCats.expense || [])];
+    // إزالة أي تكرار بين الفئات المخصصة والفئات الفرعية
+    const allSubNames = new Set(Object.values(subCats).flat());
+    customCats.expense = (customCats.expense || []).filter(c => !allSubNames.has(c) && !DEFAULT_EXPENSE_CATEGORIES.includes(c));
+    customCats.income = (customCats.income || []).filter(c => !DEFAULT_INCOME_CATEGORIES.includes(c));
+    saveJson(CUSTOM_CATS_KEY, customCats);
+    let INCOME_CATEGORIES = [...DEFAULT_INCOME_CATEGORIES, ...customCats.income];
+    let EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...customCats.expense];
 
     function getMainCategory(cat) {
       for (const [parent, children] of Object.entries(subCats)) {
@@ -755,6 +783,7 @@
       merchantRules: loadJson(RULES_KEY, {}),
       recurring: loadJson(RECURRING_KEY, DEFAULT_RECURRING),
       bankBalance: loadJson(BANK_BALANCE_KEY, null),
+      bankBalanceDate: loadJson(BANK_BAL_DATE_KEY, ''),
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -931,11 +960,15 @@
     function render() {
       document.getElementById('cycleStartSelect').value = String(state.cycleStartDay);
       const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
-      const incomes = monthTx.filter(t => t.type === 'income');
+      const allIncomes = monthTx.filter(t => t.type === 'income');
+      const refunds = allIncomes.filter(t => /مسترد|استرداد|تحويلات ومكافآت/i.test(t.category));
+      const incomes = allIncomes.filter(t => !/مسترد|استرداد|تحويلات ومكافآت/i.test(t.category));
       const expenses = monthTx.filter(t => t.type === 'expense');
 
       const totalIncome = incomes.reduce((s, t) => s + Number(t.amount), 0);
-      const totalExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
+      const totalRefunds = refunds.reduce((s, t) => s + Number(t.amount), 0);
+      const rawExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
+      const totalExpense = Math.max(0, rawExpense - totalRefunds);
       const net = totalIncome - totalExpense;
       const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
 
@@ -989,9 +1022,8 @@
       const bbEl = document.getElementById('kpiBankBalance');
       if (state.bankBalance !== null && state.bankBalance !== undefined) {
         bbEl.textContent = isEn ? `Bank balance: ${formatMoney(state.bankBalance)}` : `آخر رصيد بنكي متاح: ${formatMoney(state.bankBalance)}`;
-        bbEl.classList.remove('hidden');
       } else {
-        bbEl.classList.add('hidden');
+        bbEl.textContent = isEn ? 'Set bank balance' : 'تحديد الرصيد البنكي';
       }
 
       // Saving Goal & Future Vision
@@ -1137,13 +1169,21 @@
       weekStart.setDate(today.getDate() - daysSinceSat);
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekStart.getDate() + 6);
-      const weeklySpent = state.transactions
+      const weeklyRawSpent = state.transactions
         .filter(t => t.type === 'expense' && t.date)
         .filter(t => {
           const td = new Date(t.date + 'T00:00:00');
           return td >= weekStart && td <= weekEnd;
         })
         .reduce((sum, t) => sum + Number(t.amount), 0);
+      const weeklyRefunds = state.transactions
+        .filter(t => t.type === 'income' && /مسترد|استرداد|تحويلات ومكافآت/i.test(t.category) && t.date)
+        .filter(t => {
+          const td = new Date(t.date + 'T00:00:00');
+          return td >= weekStart && td <= weekEnd;
+        })
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+      const weeklySpent = Math.max(0, weeklyRawSpent - weeklyRefunds);
 
       const wLimit = Math.max(0, Number(state.weeklyLimit) || 0);
       const wInp = document.getElementById('weeklyLimitInput');
@@ -1225,7 +1265,14 @@
                   <div class="text-sm font-bold text-slate-900 truncate">${t.note}</div>
                   <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
                     <select data-cat-id="${t.id}" class="max-w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                      ${catList.map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${trCat(c)}</option>`).join('')}
+                      ${(isExcl || isInc)
+                        ? catList.map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${trCat(c)}</option>`).join('')
+                        : EXPENSE_CATEGORIES.map(main => {
+                            const subs = subCats[main] || [];
+                            if (!subs.length) return `<option value="${main}" ${main === t.category ? 'selected' : ''}>${trCat(main)}</option>`;
+                            return `<optgroup label="${trCat(main)}"><option value="${main}" ${main === t.category ? 'selected' : ''}>${trCat(main)}</option>${subs.map(sub => `<option value="${sub}" ${sub === t.category ? 'selected' : ''}>↳ ${trCat(sub)}</option>`).join('')}</optgroup>`;
+                          }).join('')
+                      }
                     </select>
                     ${isExcl ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Excluded' : 'لا ينحسب'}</span>` : ''}
                     <span class="whitespace-nowrap">${t.date}</span>
@@ -1686,7 +1733,9 @@
       clearAllBtn.classList.add('text-rose-600', 'hover:bg-rose-50');
       state.transactions = [];
       state.bankBalance = null;
+      state.bankBalanceDate = '';
       saveJson(BANK_BALANCE_KEY, null);
+      saveJson(BANK_BAL_DATE_KEY, '');
       saveTransactions();
       render();
       showToast('تم مسح جميع العمليات');
@@ -1833,11 +1882,22 @@
       let lastMonth = state.month;
 
       messages.forEach((text, idx) => {
-        // 1. استخراج الرصيد الحالي/المتاح إن وجد
+        // استخراج تاريخ الرسالة أولاً للمقارنة قبل تحديث الرصيد البنكي
+        const preDateTarget = text.match(/(?:بتاريخ|on)\s*(\d{2,4}[-/]\d{2}[-/]\d{2,4})/i);
+        const preDateSrc = preDateTarget ? preDateTarget[1] : text;
+        let msgDateForBal = new Date().toISOString().slice(0, 10);
+        const preYmd = preDateSrc.match(/(\d{4})[-/](\d{2})[-/](\d{2})/);
+        const preDmy = preDateSrc.match(/(\d{2})[-/](\d{2})[-/](\d{4})/);
+        if (preYmd) msgDateForBal = `${preYmd[1]}-${preYmd[2]}-${preYmd[3]}`;
+        else if (preDmy) msgDateForBal = `${preDmy[3]}-${preDmy[2]}-${preDmy[1]}`;
+
+        // 1. استخراج الرصيد الحالي/المتاح وتحديثه فقط إذا كانت الرسالة أحدث أو مساوية لآخر تاريخ محفوظ
         const balMatch = text.match(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(?:OMR|SAR|AED|USD|EGP)?\s*(\d+(?:\.\d+)?)/i);
-        if (balMatch) {
+        if (balMatch && (!state.bankBalanceDate || msgDateForBal >= state.bankBalanceDate)) {
           state.bankBalance = parseFloat(balMatch[1]);
+          state.bankBalanceDate = msgDateForBal;
           saveJson(BANK_BALANCE_KEY, state.bankBalance);
+          saveJson(BANK_BAL_DATE_KEY, state.bankBalanceDate);
         }
 
         // 2. تنظيف النص من أرقام الحسابات والبطاقات والرصيد والتواريخ والأوقات قبل استخراج المبلغ
@@ -2200,6 +2260,49 @@
       }
       saveJson(THEME_KEY, state.theme);
     }
+
+        const bankBalanceModal = document.getElementById('bankBalanceModal');
+    document.getElementById('editBankBalBtn').addEventListener('click', () => {
+      const isEn = state.lang === 'en';
+      document.getElementById('bbModalTitle').textContent = isEn ? 'Edit Available Bank Balance' : 'تعديل الرصيد البنكي المتاح';
+      document.getElementById('bbModalHint').textContent = isEn
+        ? 'If the balance decreased, the difference is logged as an expense so you can categorize it.'
+        : 'إذا نقص الرصيد عن السابق، سيُضاف الفرق تلقائياً كخصم في سجل العمليات لتصنفه بنفسك.';
+      document.getElementById('saveBbBtn').textContent = isEn ? 'Save Balance' : 'حفظ الرصيد';
+      document.getElementById('bankBalanceInput').value = state.bankBalance !== null && state.bankBalance !== undefined ? state.bankBalance : '';
+      bankBalanceModal.classList.remove('hidden');
+    });
+    document.getElementById('closeBbBtn').addEventListener('click', () => bankBalanceModal.classList.add('hidden'));
+    document.getElementById('bankBalanceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newBal = parseFloat(document.getElementById('bankBalanceInput').value);
+      if (isNaN(newBal) || newBal < 0) return;
+      const oldBal = state.bankBalance;
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      if (oldBal !== null && oldBal !== undefined && Math.abs(newBal - oldBal) >= 0.001) {
+        const diff = Number(Math.abs(oldBal - newBal).toFixed(3));
+        const isDecrease = newBal < oldBal;
+        state.transactions.push({
+          id: Date.now(),
+          month: getFinancialCycle(todayStr),
+          type: isDecrease ? 'expense' : 'income',
+          amount: diff,
+          category: isDecrease ? 'تسوق ومستلزمات' : 'تحويلات ومكافآت',
+          note: state.lang === 'en' ? 'Bank Balance Adjustment' : 'تعديل الرصيد البنكي',
+          date: todayStr
+        });
+        saveTransactions();
+      }
+
+      state.bankBalance = newBal;
+      state.bankBalanceDate = todayStr;
+      saveJson(BANK_BALANCE_KEY, state.bankBalance);
+      saveJson(BANK_BAL_DATE_KEY, state.bankBalanceDate);
+      bankBalanceModal.classList.add('hidden');
+      render();
+      showToast(state.lang === 'en' ? 'Bank balance updated' : 'تم تحديث الرصيد البنكي');
+    });
 
     document.getElementById('themeLightBtn').addEventListener('click', () => applyTheme('light'));
     document.getElementById('themeDarkBtn').addEventListener('click', () => applyTheme('dark'));
