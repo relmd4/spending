@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v1.8" />
+  <meta name="app-version" content="v1.9" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -340,7 +340,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.8</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.9</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -426,6 +426,11 @@
             <span class="flex items-center gap-2"><i data-lucide="repeat" class="w-4 h-4"></i> القوالب الثابتة الشهرية</span>
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
+
+          <button id="openCategoriesBtn" type="button" class="sm:col-span-2 flex items-center justify-between bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-sm font-bold px-4 py-3 rounded-xl transition">
+            <span class="flex items-center gap-2"><i data-lucide="folder-tree" class="w-4 h-4"></i> إدارة الفئات والفرعيات</span>
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
         </div>
       </section>
 
@@ -503,9 +508,12 @@
             <button type="button" id="toggleNewCatBtn" class="text-[11px] font-bold text-indigo-600 hover:underline">+ فئة جديدة</button>
           </div>
           <select id="txCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          <div id="newCatBox" class="hidden mt-2 flex gap-1.5">
-            <input id="newCatInput" type="text" placeholder="اسم الفئة الجديدة..." class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="button" id="saveNewCatBtn" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">إضافة</button>
+          <div id="newCatBox" class="hidden mt-2 space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <select id="newCatParentSelect" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"></select>
+            <div class="flex gap-1.5">
+              <input id="newCatInput" type="text" placeholder="اسم الفئة الفرعية..." class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="saveNewCatBtn" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">إضافة</button>
+            </div>
           </div>
         </div>
 
@@ -603,7 +611,7 @@
     </div>
   </div>
 
-  <!-- Modal: View Raw SMS of Transaction -->
+  <!-- Modal: View & Edit Raw SMS / Note of Transaction -->
   <div id="smsDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
@@ -612,10 +620,34 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="smsDetailBody" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed select-all"></div>
-      <button type="button" id="closeSmsDetailOkBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition">
-        إغلاق
-      </button>
+      <textarea id="smsDetailInput" rows="5" placeholder="اكتب أو الصق نص الرسالة أو تفاصيل الفاتورة هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="saveSmsDetailBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition">
+          حفظ النص
+        </button>
+        <button type="button" id="closeSmsDetailOkBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Categories & Subcategories -->
+  <div id="categoriesModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="catMgrTitle" class="text-lg font-extrabold text-slate-900">إدارة الفئات والفرعيات</h3>
+        <button type="button" id="closeCategoriesBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="catMgrSub" class="text-xs text-slate-500">أضف فئات فرعية تحت أي فئة رئيسية، أو احذف أي فئة مخصصة.</p>
+      <form id="addSubCatForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <select id="parentCatSelect" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs font-bold"></select>
+        <input id="subCatNameInput" type="text" required placeholder="اسم الفئة الفرعية..." class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs" />
+        <button type="submit" id="addSubCatSubmitBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 rounded-lg transition">+ إضافة</button>
+      </form>
+      <div id="categoriesTreeList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
     </div>
   </div>
 
@@ -624,6 +656,12 @@
     const DEFAULT_EXPENSE_CATEGORIES = ['سكن وفواتير', 'طعام ومقاهي', 'مواصلات ووقود', 'تسوق ومستلزمات', 'الصدقات والزكاة', 'تحويلات', 'التزامات وأقساط', 'ترفيه وصحة'];
     const EXCLUDED_CATEGORIES = ['بين حساباتي', 'رصيد مرحّل / استرداد', 'تمويل مستلم'];
     const CUSTOM_CATS_KEY = 'masari_custom_cats_v1';
+    const SUBCATS_KEY = 'masari_subcats_v1';
+    const DEFAULT_SUBCATS = {
+      'مواصلات ووقود': ['وقود', 'غسيل السيارة', 'صيانة'],
+      'تسوق ومستلزمات': ['سوبرماركت', 'ملابس', 'ستيكر الهاتف'],
+      'سكن وفواتير': ['إيجار', 'كهرباء وماء', 'اتصالات وإنترنت']
+    };
 
     const INCOME_COLORS = ['#10b981', '#059669', '#34d399', '#6ee7b7'];
     const EXPENSE_COLORS = ['#f43f5e', '#fb7185', '#f97316', '#f59e0b', '#14b8a6', '#06b6d4', '#6366f1', '#8b5cf6'];
@@ -689,8 +727,27 @@
     }
 
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
+    let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
     let INCOME_CATEGORIES = [...DEFAULT_INCOME_CATEGORIES, ...(customCats.income || [])];
     let EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...(customCats.expense || [])];
+
+    function getMainCategory(cat) {
+      for (const [parent, children] of Object.entries(subCats)) {
+        if (Array.isArray(children) && children.includes(cat)) return parent;
+      }
+      return cat;
+    }
+
+    function getAllExpenseOptions() {
+      const list = [];
+      EXPENSE_CATEGORIES.forEach(main => {
+        list.push(main);
+        (subCats[main] || []).forEach(sub => {
+          if (!list.includes(sub)) list.push(sub);
+        });
+      });
+      return list;
+    }
 
     let state = {
       transactions: loadTransactions(),
@@ -777,7 +834,8 @@
     function groupByCategory(items) {
       const map = {};
       items.forEach(t => {
-        map[t.category] = (map[t.category] || 0) + Number(t.amount);
+        const mainCat = getMainCategory(t.category);
+        map[mainCat] = (map[mainCat] || 0) + Number(t.amount);
       });
       return Object.entries(map).sort((a, b) => b[1] - a[1]);
     }
@@ -1073,14 +1131,17 @@
         document.getElementById('visionNote').textContent = isEn ? 'Enter a saving goal or surplus to see projection.' : 'أدخل هدف توفير أو حقق فائضاً شهرياً لعرض الرؤية المستقبلية.';
       }
 
-      // حساب الهدف الأسبوعي للصرف (آخر 7 أيام)
+      // حساب الهدف الأسبوعي للصرف (الأسبوع الفعلي: من السبت إلى الجمعة)
+      const daysSinceSat = (today.getDay() + 1) % 7;
       const weekStart = new Date(today);
-      weekStart.setDate(today.getDate() - 6);
+      weekStart.setDate(today.getDate() - daysSinceSat);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
       const weeklySpent = state.transactions
         .filter(t => t.type === 'expense' && t.date)
         .filter(t => {
           const td = new Date(t.date + 'T00:00:00');
-          return td >= weekStart && td <= today;
+          return td >= weekStart && td <= weekEnd;
         })
         .reduce((sum, t) => sum + Number(t.amount), 0);
 
@@ -1088,7 +1149,7 @@
       const wInp = document.getElementById('weeklyLimitInput');
       if (document.activeElement !== wInp) wInp.value = wLimit || '';
       document.getElementById('weeklyCurrency').textContent = dispCurrency();
-      document.getElementById('weeklySpentText').textContent = isEn ? `Last 7 days spent: ${formatMoney(weeklySpent)}` : `صرف آخر 7 أيام: ${formatMoney(weeklySpent)}`;
+      document.getElementById('weeklySpentText').textContent = isEn ? `This week (Sat–Fri): ${formatMoney(weeklySpent)}` : `صرف هذا الأسبوع (السبت – الجمعة): ${formatMoney(weeklySpent)}`;
 
       const wBar = document.getElementById('weeklyProgressBar');
       const wBadge = document.getElementById('weeklyAlertBadge');
@@ -1153,7 +1214,7 @@
           const iconName = isExcl ? 'arrow-left-right' : (isInc ? 'arrow-down-left' : 'arrow-up-right');
           const amtColor = isExcl ? 'text-slate-500' : (isInc ? 'text-emerald-600' : 'text-rose-600');
           const sign = isExcl ? '' : (isInc ? '+' : '-');
-          const catList = isExcl ? EXCLUDED_CATEGORIES : (isInc ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
+          const catList = isExcl ? EXCLUDED_CATEGORIES : (isInc ? INCOME_CATEGORIES : getAllExpenseOptions());
           return `
             <div data-view-id="${t.id}" class="py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/70 rounded-xl px-1 transition">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1192,12 +1253,32 @@
     function updateCategoryDropdown() {
       const sel = document.getElementById('txCategory');
       const label = document.getElementById('txCategoryLabel');
-      const cats = state.formType === 'income' ? INCOME_CATEGORIES
-        : (state.formType === 'excluded' ? EXCLUDED_CATEGORIES : EXPENSE_CATEGORIES);
-      label.textContent = state.formType === 'income' ? 'مصدر الدخل (الفئة)'
-        : (state.formType === 'excluded' ? 'تصنيف (ما ينحسب)' : 'وجهة الصرف (الفئة)');
-      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      label.textContent = state.formType === 'income'
+        ? (state.lang === 'en' ? 'Income Source' : 'مصدر الدخل (الفئة)')
+        : (state.formType === 'excluded'
+          ? (state.lang === 'en' ? 'Excluded Category' : 'تصنيف (ما ينحسب)')
+          : (state.lang === 'en' ? 'Expense Category' : 'وجهة الصرف (الفئة)'));
 
+      if (state.formType === 'expense') {
+        sel.innerHTML = EXPENSE_CATEGORIES.map(main => {
+          const subs = subCats[main] || [];
+          if (!subs.length) return `<option value="${main}">${trCat(main)}</option>`;
+          return `<optgroup label="${trCat(main)}"><option value="${main}">${trCat(main)}</option>${subs.map(sub => `<option value="${sub}">↳ ${trCat(sub)}</option>`).join('')}</optgroup>`;
+        }).join('');
+      } else {
+        const cats = state.formType === 'income' ? INCOME_CATEGORIES : EXCLUDED_CATEGORIES;
+        sel.innerHTML = cats.map(c => `<option value="${c}">${trCat(c)}</option>`).join('');
+      }
+
+      const parentSel = document.getElementById('newCatParentSelect');
+      if (parentSel) {
+        if (state.formType === 'expense') {
+          parentSel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${state.lang === 'en' ? 'Under: ' : 'تحت: '}${trCat(c)}</option>`).join('')
+            + `<option value="__main__">${state.lang === 'en' ? 'New Main Category' : 'فئة رئيسية مستقلة'}</option>`;
+        } else {
+          parentSel.innerHTML = `<option value="__main__">${state.lang === 'en' ? 'New Income Category' : 'فئة دخل جديدة'}</option>`;
+        }
+      }
       document.getElementById('toggleNewCatBtn').classList.toggle('hidden', state.formType === 'excluded');
 
       const expBtn = document.getElementById('typeExpenseBtn');
@@ -1489,8 +1570,18 @@
     });
 
     const smsDetailModal = document.getElementById('smsDetailModal');
+    let viewingSmsTxId = null;
     document.getElementById('closeSmsDetailBtn').addEventListener('click', () => smsDetailModal.classList.add('hidden'));
     document.getElementById('closeSmsDetailOkBtn').addEventListener('click', () => smsDetailModal.classList.add('hidden'));
+    document.getElementById('saveSmsDetailBtn').addEventListener('click', () => {
+      if (!viewingSmsTxId) return;
+      const tx = state.transactions.find(t => t.id === viewingSmsTxId);
+      if (!tx) return;
+      tx.rawSms = document.getElementById('smsDetailInput').value.trim();
+      saveTransactions();
+      smsDetailModal.classList.add('hidden');
+      showToast(state.lang === 'en' ? 'Note / SMS saved' : 'تم حفظ نص الرسالة');
+    });
 
     let editingTxId = null;
     document.getElementById('transactionsList').addEventListener('click', (e) => {
@@ -1524,11 +1615,12 @@
         const id = Number(row.dataset.viewId);
         const tx = state.transactions.find(t => t.id === id);
         if (!tx) return;
-        document.getElementById('smsDetailTitle').textContent = state.lang === 'en' ? 'Bank SMS Text' : 'نص الرسالة البنكية';
+        viewingSmsTxId = id;
+        document.getElementById('smsDetailTitle').textContent = state.lang === 'en' ? 'Bank SMS / Note' : 'نص الرسالة البنكية / ملاحظة';
+        document.getElementById('saveSmsDetailBtn').textContent = state.lang === 'en' ? 'Save' : 'حفظ النص';
         document.getElementById('closeSmsDetailOkBtn').textContent = state.lang === 'en' ? 'Close' : 'إغلاق';
-        document.getElementById('smsDetailBody').textContent = tx.rawSms
-          ? tx.rawSms
-          : (state.lang === 'en' ? 'Added manually (no bank SMS).' : 'تمت إضافة هذه العملية يدوياً (لا توجد رسالة نصية).');
+        document.getElementById('smsDetailInput').value = tx.rawSms || '';
+        document.getElementById('smsDetailInput').placeholder = state.lang === 'en' ? 'Write or paste SMS / receipt text here...' : 'اكتب أو الصق نص الرسالة أو الفاتورة هنا...';
         smsDetailModal.classList.remove('hidden');
       }
     });
@@ -1628,20 +1720,32 @@
     document.getElementById('saveNewCatBtn').addEventListener('click', () => {
       const inp = document.getElementById('newCatInput');
       const name = inp.value.trim();
+      const parentVal = document.getElementById('newCatParentSelect').value;
       if (!name) return;
-      if (state.formType === 'income' && !INCOME_CATEGORIES.includes(name)) {
-        INCOME_CATEGORIES.push(name);
-        customCats.income.push(name);
-      } else if (state.formType === 'expense' && !EXPENSE_CATEGORIES.includes(name)) {
-        EXPENSE_CATEGORIES.push(name);
-        customCats.expense.push(name);
+      if (state.formType === 'income') {
+        if (!INCOME_CATEGORIES.includes(name)) {
+          INCOME_CATEGORIES.push(name);
+          customCats.income.push(name);
+          saveJson(CUSTOM_CATS_KEY, customCats);
+        }
+      } else if (state.formType === 'expense') {
+        if (parentVal && parentVal !== '__main__') {
+          if (!subCats[parentVal]) subCats[parentVal] = [];
+          if (!subCats[parentVal].includes(name)) {
+            subCats[parentVal].push(name);
+            saveJson(SUBCATS_KEY, subCats);
+          }
+        } else if (!EXPENSE_CATEGORIES.includes(name)) {
+          EXPENSE_CATEGORIES.push(name);
+          customCats.expense.push(name);
+          saveJson(CUSTOM_CATS_KEY, customCats);
+        }
       }
-      saveJson(CUSTOM_CATS_KEY, customCats);
       inp.value = '';
       document.getElementById('newCatBox').classList.add('hidden');
       updateCategoryDropdown();
       document.getElementById('txCategory').value = name;
-      showToast(`تمت إضافة الفئة: ${name}`);
+      showToast(state.lang === 'en' ? `Added: ${name}` : `تمت إضافة: ${name}`);
     });
 
     document.getElementById('addForm').addEventListener('submit', (e) => {
@@ -1656,7 +1760,7 @@
       if (editingTxId) {
         const idx = state.transactions.findIndex(t => t.id === editingTxId);
         if (idx !== -1) {
-          state.transactions[idx] = { id: editingTxId, month, type: state.formType, amount, category, note, date };
+          state.transactions[idx] = { ...state.transactions[idx], id: editingTxId, month, type: state.formType, amount, category, note, date };
         }
         editingTxId = null;
       } else {
@@ -1980,6 +2084,7 @@
 
     function applyLanguage(lang) {
       state.lang = lang === 'en' ? 'en' : 'ar';
+      const isEn = state.lang === 'en';
       const t = I18N[state.lang];
       document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
       document.documentElement.lang = state.lang;
@@ -2023,6 +2128,7 @@
       setTxt('#view-settings section:nth-child(2) p', t.toolsSub);
       setTxt('#openBudgetsBtn span', t.budgetsBtn);
       setTxt('#openRecurringBtn span', t.recurringBtn);
+      setTxt('#openCategoriesBtn span', isEn ? 'Manage Categories' : 'إدارة الفئات والفرعيات');
       setTxt('#view-settings section:nth-child(3) h2', t.backupTitle);
       setTxt('#view-settings section:nth-child(3) p', t.backupSub);
       setTxt('#exportBackupBtn span', t.exportBtn);
@@ -2039,7 +2145,6 @@
         arBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
         enBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
       }
-      const isEn = state.lang === 'en';
       setTxt('#view-goals section > div:first-child span.rounded-full', isEn ? 'Saving Goal' : 'هدف التوفير');
       setTxt('#view-analytics section:first-child > div:first-child p', isEn ? 'Monthly income breakdown' : 'توزيع مصادر الدخل خلال الشهر');
       setTxt('#view-analytics section:first-child > div:first-child span.rounded-full', isEn ? 'Income Sources' : 'مصادر الدخل');
@@ -2166,6 +2271,91 @@
         statusEl.textContent = 'تعذر قراءة الصورة (تأكد من الاتصال بالإنترنت).';
       }
       e.target.value = '';
+    });
+
+    // Categories Manager Modal
+    const categoriesModal = document.getElementById('categoriesModal');
+    function renderCategoriesTree() {
+      const isEn = state.lang === 'en';
+      document.getElementById('catMgrTitle').textContent = isEn ? 'Categories & Subcategories' : 'إدارة الفئات والفرعيات';
+      document.getElementById('catMgrSub').textContent = isEn ? 'Add subcategories under a main category, or delete custom ones.' : 'أضف فئات فرعية تحت أي فئة رئيسية، أو احذف أي فئة مخصصة.';
+      document.getElementById('subCatNameInput').placeholder = isEn ? 'Subcategory name...' : 'اسم الفئة الفرعية...';
+      document.getElementById('addSubCatSubmitBtn').textContent = isEn ? '+ Add' : '+ إضافة';
+
+      document.getElementById('parentCatSelect').innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${trCat(c)}</option>`).join('');
+
+      const treeEl = document.getElementById('categoriesTreeList');
+      treeEl.innerHTML = EXPENSE_CATEGORIES.map(main => {
+        const isCustomMain = (customCats.expense || []).includes(main);
+        const subs = subCats[main] || [];
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-900">${trCat(main)}</span>
+              ${isCustomMain ? `<button type="button" data-del-main="${main}" class="text-[11px] font-bold text-rose-600 hover:underline">${isEn ? 'Delete' : 'حذف'}</button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${subs.length ? subs.map(sub => `
+                <span class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700">
+                  <span>${trCat(sub)}</span>
+                  <button type="button" data-del-sub="${sub}" data-parent-main="${main}" class="text-rose-500 hover:text-rose-700 font-bold px-0.5" title="حذف">×</button>
+                </span>
+              `).join('') : `<span class="text-[11px] text-slate-400">${isEn ? 'No subcategories' : 'لا توجد فرعيات'}</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('openCategoriesBtn').addEventListener('click', () => {
+      renderCategoriesTree();
+      categoriesModal.classList.remove('hidden');
+    });
+    document.getElementById('closeCategoriesBtn').addEventListener('click', () => categoriesModal.classList.add('hidden'));
+    document.getElementById('addSubCatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const parent = document.getElementById('parentCatSelect').value;
+      const name = document.getElementById('subCatNameInput').value.trim();
+      if (!name || !parent) return;
+      if (!subCats[parent]) subCats[parent] = [];
+      if (!subCats[parent].includes(name)) {
+        subCats[parent].push(name);
+        saveJson(SUBCATS_KEY, subCats);
+      }
+      document.getElementById('subCatNameInput').value = '';
+      renderCategoriesTree();
+      render();
+      showToast(state.lang === 'en' ? `Added under ${trCat(parent)}` : `تمت الإضافة تحت ${parent}`);
+    });
+
+    document.getElementById('categoriesTreeList').addEventListener('click', (e) => {
+      const delSub = e.target.closest('button[data-del-sub]');
+      if (delSub) {
+        const sub = delSub.dataset.delSub;
+        const parent = delSub.dataset.parentMain;
+        subCats[parent] = (subCats[parent] || []).filter(c => c !== sub);
+        saveJson(SUBCATS_KEY, subCats);
+        state.transactions.forEach(t => { if (t.category === sub) t.category = parent; });
+        saveTransactions();
+        renderCategoriesTree();
+        render();
+        showToast(state.lang === 'en' ? `Deleted: ${sub}` : `تم حذف: ${sub}`);
+        return;
+      }
+      const delMain = e.target.closest('button[data-del-main]');
+      if (delMain) {
+        const main = delMain.dataset.delMain;
+        customCats.expense = (customCats.expense || []).filter(c => c !== main);
+        saveJson(CUSTOM_CATS_KEY, customCats);
+        EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...customCats.expense];
+        delete subCats[main];
+        saveJson(SUBCATS_KEY, subCats);
+        state.transactions.forEach(t => { if (t.category === main) t.category = 'تسوق ومستلزمات'; });
+        saveTransactions();
+        renderCategoriesTree();
+        render();
+        showToast(state.lang === 'en' ? `Deleted: ${main}` : `تم حذف: ${main}`);
+      }
     });
 
     applyTheme(state.theme);
