@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v1.2" />
+  <meta name="app-version" content="v1.3" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -121,6 +121,7 @@
           <div class="text-xs text-emerald-200">صرفت منذ الراتب</div>
           <div id="kpiExpense" class="text-xl font-extrabold text-rose-300 mt-0.5">0</div>
           <p id="kpiExpenseCount" class="text-[11px] text-emerald-200/80">0 عمليات صرف</p>
+          <p id="kpiExpenseCompare" class="hidden text-[11px] font-semibold mt-0.5"></p>
         </div>
         <div class="pr-4">
           <div class="text-xs text-emerald-200">دخلك منذ الراتب</div>
@@ -339,7 +340,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.2</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.3</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -351,7 +352,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
-          <span id="lblLanguage" class="text-xs font-bold text-slate-700">لغة التطبيق / Language</span>
+          <span id="lblLanguage" class="text-xs font-bold text-slate-700">لغة التطبيق</span>
           <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
             <button type="button" id="langArBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">عربي</button>
             <button type="button" id="langEnBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">ENGLISH</button>
@@ -716,13 +717,37 @@
       } catch (e) {}
     }
 
+    const CURRENCY_EN = { 'ر.ع.': 'OMR', 'ر.س.': 'SAR', 'د.إ.': 'AED', 'ج.م.': 'EGP', '$': 'USD' };
+    function dispCurrency() {
+      return state.lang === 'en' ? (CURRENCY_EN[state.currency] || state.currency) : state.currency;
+    }
+    const CAT_EN = {
+      'راتب ثابت': 'Fixed Salary',
+      'عمل حر': 'Freelance',
+      'استثمار وإيجار': 'Investments & Rent',
+      'تحويلات ومكافآت': 'Transfers & Bonuses',
+      'سكن وفواتير': 'Housing & Bills',
+      'طعام ومقاهي': 'Food & Cafes',
+      'مواصلات ووقود': 'Transport & Fuel',
+      'تسوق ومستلزمات': 'Shopping',
+      'الصدقات والزكاة': 'Charity & Zakat',
+      'تحويلات': 'Transfers',
+      'التزامات وأقساط': 'Installments',
+      'ترفيه وصحة': 'Health & Leisure',
+      'بين حساباتي': 'Between Accounts',
+      'رصيد مرحّل / استرداد': 'Carryover / Refund',
+      'تمويل مستلم': 'Loan Received'
+    };
+    function trCat(c) {
+      return state.lang === 'en' ? (CAT_EN[c] || c) : c;
+    }
     function formatMoney(num) {
       const decimals = state.currency === 'ر.ع.' ? 3 : 2;
       const formatted = Number(num || 0).toLocaleString('en-US', {
         minimumFractionDigits: 0,
         maximumFractionDigits: decimals
       });
-      return `${formatted} ${state.currency}`;
+      return `${formatted} ${dispCurrency()}`;
     }
 
     function showToast(msg) {
@@ -759,21 +784,21 @@
           barPct = Math.min(usedPct, 100);
           if (usedPct >= 100) {
             color = '#e11d48';
-            budgetBadge = `<span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">تجاوزت الحد (${usedPct}%)</span>`;
+            budgetBadge = `<span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Over limit' : 'تجاوزت الحد'} (${usedPct}%)</span>`;
           } else if (usedPct >= 80) {
             color = '#d97706';
-            budgetBadge = `<span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">تنبيه ${usedPct}% من ${formatMoney(limit)}</span>`;
+            budgetBadge = `<span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Alert' : 'تنبيه'} ${usedPct}% ${state.lang === 'en' ? 'of' : 'من'} ${formatMoney(limit)}</span>`;
           } else {
-            budgetBadge = `<span class="text-[11px] text-slate-400 font-normal">من سقف ${formatMoney(limit)}</span>`;
+            budgetBadge = `<span class="text-[11px] text-slate-400 font-normal">${state.lang === 'en' ? 'of' : 'من سقف'} ${formatMoney(limit)}</span>`;
           }
         }
 
         return `
-          <div class="space-y-1">
+          <div data-filter-cat="${cat}" class="space-y-1 cursor-pointer hover:bg-slate-50 p-1 -m-1 rounded-lg transition">
             <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${color}"></span>
-                <span class="text-slate-700">${cat}</span>
+                <span class="text-slate-700">${trCat(cat)}</span>
                 ${budgetBadge}
               </div>
               <div class="text-slate-900">${formatMoney(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></div>
@@ -843,27 +868,53 @@
       const fixedSalary = incomes.filter(t => t.category === 'راتب ثابت').reduce((s, t) => s + Number(t.amount), 0);
       const otherIncome = totalIncome - fixedSalary;
 
+      const isEn = state.lang === 'en';
       document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
-      document.getElementById('kpiIncomeCount').textContent = `${incomes.length} عمليات دخل`;
+      document.getElementById('kpiIncomeCount').textContent = isEn ? `${incomes.length} income entries` : `${incomes.length} عمليات دخل`;
       const splitEl = document.getElementById('kpiIncomeSplit');
       if (totalIncome > 0) {
-        splitEl.textContent = `راتب ثابت: ${formatMoney(fixedSalary)} | أخرى: ${formatMoney(otherIncome)}`;
+        splitEl.textContent = isEn
+          ? `Salary: ${formatMoney(fixedSalary)} | Other: ${formatMoney(otherIncome)}`
+          : `راتب ثابت: ${formatMoney(fixedSalary)} | أخرى: ${formatMoney(otherIncome)}`;
         splitEl.classList.remove('hidden');
       } else {
         splitEl.classList.add('hidden');
       }
       document.getElementById('kpiExpense').textContent = formatMoney(totalExpense);
-      document.getElementById('kpiExpenseCount').textContent = `${expenses.length} عمليات صرف`;
+      document.getElementById('kpiExpenseCount').textContent = isEn ? `${expenses.length} expenses` : `${expenses.length} عمليات صرف`;
+
+      // Previous cycle comparison
+      const [curY, curM] = state.month.split('-').map(Number);
+      const prevMNum = curM === 1 ? 12 : curM - 1;
+      const prevYNum = curM === 1 ? curY - 1 : curY;
+      const prevCycleKey = `${prevYNum}-${String(prevMNum).padStart(2, '0')}`;
+      const prevExpense = state.transactions
+        .filter(t => t.type === 'expense' && getFinancialCycle(t.date) === prevCycleKey)
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+      const cmpEl = document.getElementById('kpiExpenseCompare');
+      if (prevExpense > 0) {
+        const diffExp = totalExpense - prevExpense;
+        if (diffExp <= 0) {
+          cmpEl.textContent = isEn ? `↓ ${formatMoney(Math.abs(diffExp))} less than last cycle` : `↓ أقل بـ ${formatMoney(Math.abs(diffExp))} عن الدورة السابقة`;
+          cmpEl.className = 'text-[11px] font-semibold text-emerald-300 mt-0.5';
+        } else {
+          cmpEl.textContent = isEn ? `↑ ${formatMoney(diffExp)} more than last cycle` : `↑ أكثر بـ ${formatMoney(diffExp)} عن الدورة السابقة`;
+          cmpEl.className = 'text-[11px] font-semibold text-amber-300 mt-0.5';
+        }
+        cmpEl.classList.remove('hidden');
+      } else {
+        cmpEl.classList.add('hidden');
+      }
 
       const kpiNet = document.getElementById('kpiNet');
       kpiNet.textContent = formatMoney(net);
       kpiNet.className = `text-3xl font-extrabold mt-0.5 ${net >= 0 ? 'text-white' : 'text-rose-300'}`;
       document.getElementById('kpiSavingsRate').textContent = totalIncome > 0
-        ? (net >= 0 ? `نسبة الادخار: ${savingsRate}%` : `عجز بنسبة ${Math.abs(savingsRate)}%`)
-        : 'أضف دخلاً لحساب نسبة الادخار';
+        ? (net >= 0 ? (isEn ? `Savings rate: ${savingsRate}%` : `نسبة الادخار: ${savingsRate}%`) : (isEn ? `Deficit: ${Math.abs(savingsRate)}%` : `عجز بنسبة ${Math.abs(savingsRate)}%`))
+        : (isEn ? 'Add income to calculate savings rate' : 'أضف دخلاً لحساب نسبة الادخار');
       const bbEl = document.getElementById('kpiBankBalance');
       if (state.bankBalance !== null && state.bankBalance !== undefined) {
-        bbEl.textContent = `آخر رصيد بنكي متاح: ${formatMoney(state.bankBalance)}`;
+        bbEl.textContent = isEn ? `Bank balance: ${formatMoney(state.bankBalance)}` : `آخر رصيد بنكي متاح: ${formatMoney(state.bankBalance)}`;
         bbEl.classList.remove('hidden');
       } else {
         bbEl.classList.add('hidden');
@@ -873,13 +924,13 @@
       const goal = Math.max(0, Number(state.savingGoal) || 0);
       const savingInput = document.getElementById('savingGoalInput');
       if (document.activeElement !== savingInput) savingInput.value = goal || '';
-      document.getElementById('savingGoalCurrency').textContent = state.currency;
+      document.getElementById('savingGoalCurrency').textContent = dispCurrency();
       document.getElementById('visionBasisSelect').value = state.visionBasis;
 
       const actualSaved = Math.max(0, net);
       const goalPct = goal > 0 ? Math.min(Math.round((actualSaved / goal) * 100), 100) : 0;
-      document.getElementById('savingStatusText').textContent = `المحقق هذا الشهر: ${formatMoney(actualSaved)}`;
-      document.getElementById('savingPctText').textContent = goal > 0 ? `${goalPct}% من الهدف` : 'حدد هدفاً';
+      document.getElementById('savingStatusText').textContent = isEn ? `Saved this cycle: ${formatMoney(actualSaved)}` : `المحقق هذا الشهر: ${formatMoney(actualSaved)}`;
+      document.getElementById('savingPctText').textContent = goal > 0 ? (isEn ? `${goalPct}% of goal` : `${goalPct}% من الهدف`) : (isEn ? 'Set a goal' : 'حدد هدفاً');
       document.getElementById('savingProgressBar').style.width = `${goalPct}%`;
       document.getElementById('savingProgressBar').className = `h-full rounded-full transition-all ${actualSaved >= goal && goal > 0 ? 'bg-emerald-500' : 'bg-indigo-600'}`;
 
@@ -906,31 +957,31 @@
 
       const safeLeft = net - goal;
       const dailyAllow = Math.max(0, safeLeft) / daysLeft;
-      document.getElementById('daysLeftBadge').textContent = `متبقي ${daysLeft} يوماً على الراتب`;
-      document.getElementById('kpiDailyAllow').textContent = `تقدر تصرف اليوم: ${formatMoney(dailyAllow)}`;
+      document.getElementById('daysLeftBadge').textContent = isEn ? `${daysLeft} days to salary` : `متبقي ${daysLeft} يوماً على الراتب`;
+      document.getElementById('kpiDailyAllow').textContent = isEn ? `Safe to spend today: ${formatMoney(dailyAllow)}` : `تقدر تصرف اليوم: ${formatMoney(dailyAllow)}`;
 
       const safeEl = document.getElementById('safeToSpendText');
       if (goal > 0) {
         safeEl.textContent = safeLeft >= 0
-          ? `المتبقي المتاح للصرف دون المساس بالهدف: ${formatMoney(safeLeft)}`
-          : `تجاوزت المسموح للصرف بـ ${formatMoney(Math.abs(safeLeft))} من هدف التوفير`;
+          ? (isEn ? `Safe to spend without touching goal: ${formatMoney(safeLeft)}` : `المتبقي المتاح للصرف دون المساس بالهدف: ${formatMoney(safeLeft)}`)
+          : (isEn ? `Exceeded safe spend by ${formatMoney(Math.abs(safeLeft))}` : `تجاوزت المسموح للصرف بـ ${formatMoney(Math.abs(safeLeft))} من هدف التوفير`);
         safeEl.className = `text-xs font-semibold pt-1 ${safeLeft >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
       } else {
-        safeEl.textContent = 'أدخل مبلغ التوفير الشهري المستهدف لحساب المتاح للصرف.';
+        safeEl.textContent = isEn ? 'Enter a monthly saving goal.' : 'أدخل مبلغ التوفير الشهري المستهدف لحساب المتاح للصرف.';
         safeEl.className = 'text-xs text-slate-500 pt-1';
       }
 
       const projectedEnd = totalIncome - (avgDailySpend * daysTotal);
-      document.getElementById('homeSavingBadge').textContent = goal > 0 ? `${goalPct}%` : 'غير محدد';
+      document.getElementById('homeSavingBadge').textContent = goal > 0 ? `${goalPct}%` : (isEn ? 'Unset' : 'غير محدد');
       document.getElementById('homeSavingSummary').textContent = goal > 0
-        ? `هدفك: ${formatMoney(goal)} • المتوقع يوم الراتب: ${formatMoney(projectedEnd)}`
-        : 'اضغط لتحديد هدف التوفير الشهري';
+        ? (isEn ? `Goal: ${formatMoney(goal)} • Projected: ${formatMoney(projectedEnd)}` : `هدفك: ${formatMoney(goal)} • المتوقع يوم الراتب: ${formatMoney(projectedEnd)}`)
+        : (isEn ? 'Tap to set a monthly saving goal' : 'اضغط لتحديد هدف التوفير الشهري');
       const projEl = document.getElementById('projectedEndText');
       if (totalIncome > 0) {
         const diff = projectedEnd - goal;
         projEl.textContent = diff >= 0
-          ? `المتوقع يوم الراتب: ${formatMoney(projectedEnd)} (يغطي هدف التوفير)`
-          : `المتوقع يوم الراتب: ${formatMoney(projectedEnd)} (ينقص ${formatMoney(Math.abs(diff))} عن الهدف)`;
+          ? (isEn ? `Projected on payday: ${formatMoney(projectedEnd)} (Goal met)` : `المتوقع يوم الراتب: ${formatMoney(projectedEnd)} (يغطي هدف التوفير)`)
+          : (isEn ? `Projected on payday: ${formatMoney(projectedEnd)} (Short by ${formatMoney(Math.abs(diff))})` : `المتوقع يوم الراتب: ${formatMoney(projectedEnd)} (ينقص ${formatMoney(Math.abs(diff))} عن الهدف)`);
         projEl.className = `text-xs font-semibold ${diff >= 0 ? 'text-indigo-700' : 'text-amber-700'}`;
       } else {
         projEl.textContent = '';
@@ -1020,8 +1071,8 @@
       const wLimit = Math.max(0, Number(state.weeklyLimit) || 0);
       const wInp = document.getElementById('weeklyLimitInput');
       if (document.activeElement !== wInp) wInp.value = wLimit || '';
-      document.getElementById('weeklyCurrency').textContent = state.currency;
-      document.getElementById('weeklySpentText').textContent = `صرف آخر 7 أيام: ${formatMoney(weeklySpent)}`;
+      document.getElementById('weeklyCurrency').textContent = dispCurrency();
+      document.getElementById('weeklySpentText').textContent = isEn ? `Last 7 days spent: ${formatMoney(weeklySpent)}` : `صرف آخر 7 أيام: ${formatMoney(weeklySpent)}`;
 
       const wBar = document.getElementById('weeklyProgressBar');
       const wBadge = document.getElementById('weeklyAlertBadge');
@@ -1032,31 +1083,31 @@
         wBar.style.width = `${Math.min(wPct, 100)}%`;
         const wLeft = wLimit - weeklySpent;
         wRem.textContent = wLeft >= 0
-          ? `المتبقي من حد الأسبوع: ${formatMoney(wLeft)}`
-          : `تجاوزت الحد الأسبوعي بـ ${formatMoney(Math.abs(wLeft))}`;
+          ? (isEn ? `Remaining this week: ${formatMoney(wLeft)}` : `المتبقي من حد الأسبوع: ${formatMoney(wLeft)}`)
+          : (isEn ? `Over weekly limit by ${formatMoney(Math.abs(wLeft))}` : `تجاوزت الحد الأسبوعي بـ ${formatMoney(Math.abs(wLeft))}`);
 
         if (wPct >= 100) {
           wBar.className = 'h-full bg-rose-600 rounded-full transition-all';
           wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700';
-          wBadge.textContent = `تجاوزت الحد (${wPct}%)`;
+          wBadge.textContent = isEn ? `Limit Exceeded (${wPct}%)` : `تجاوزت الحد (${wPct}%)`;
         } else if (wPct >= 80) {
           wBar.className = 'h-full bg-amber-500 rounded-full transition-all';
           wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800';
-          wBadge.textContent = `تنبيه: اقتربت من الحد (${wPct}%)`;
+          wBadge.textContent = isEn ? `Near Limit (${wPct}%)` : `تنبيه: اقتربت من الحد (${wPct}%)`;
         } else if (wPct >= 50) {
           wBar.className = 'h-full bg-sky-500 rounded-full transition-all';
           wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700';
-          wBadge.textContent = `وصلت للنصف (${wPct}%)`;
+          wBadge.textContent = isEn ? `Halfway (${wPct}%)` : `وصلت للنصف (${wPct}%)`;
         } else {
           wBar.className = 'h-full bg-emerald-500 rounded-full transition-all';
           wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700';
-          wBadge.textContent = `ضمن الهدف (${wPct}%)`;
+          wBadge.textContent = isEn ? `On Track (${wPct}%)` : `ضمن الهدف (${wPct}%)`;
         }
       } else {
         wBar.style.width = '0%';
         wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
-        wBadge.textContent = 'غير محدد';
-        wRem.textContent = 'أدخل سقف الصرف الأسبوعي لتفعيل التنبيهات.';
+        wBadge.textContent = isEn ? 'Unset' : 'غير محدد';
+        wRem.textContent = isEn ? 'Set a weekly limit to enable alerts.' : 'أدخل سقف الصرف الأسبوعي لتفعيل التنبيهات.';
       }
 
       const incomeEntries = groupByCategory(incomes);
@@ -1097,7 +1148,7 @@
                   <div class="text-sm font-bold text-slate-900 truncate">${t.note}</div>
                   <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
                     <select data-cat-id="${t.id}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                      ${catList.map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${c}</option>`).join('')}
+                      ${catList.map(c => `<option value="${c}" ${c === t.category ? 'selected' : ''}>${trCat(c)}</option>`).join('')}
                     </select>
                     ${isExcl ? '<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">لا ينحسب</span>' : ''}
                     <span class="whitespace-nowrap">${t.date}</span>
@@ -1108,6 +1159,9 @@
                 <span class="text-sm font-extrabold ${amtColor}">
                   ${sign}${formatMoney(t.amount)}
                 </span>
+                <button type="button" data-edit-id="${t.id}" class="text-slate-400 hover:text-indigo-600 p-1 rounded-lg transition" title="تعديل">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
                 <button type="button" data-delete-id="${t.id}" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition" title="حذف">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
@@ -1418,14 +1472,40 @@
       render();
     });
 
+    let editingTxId = null;
     document.getElementById('transactionsList').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('button[data-edit-id]');
+      if (editBtn) {
+        const id = Number(editBtn.dataset.editId);
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+        editingTxId = id;
+        state.formType = tx.type;
+        updateCategoryDropdown();
+        document.getElementById('txAmount').value = tx.amount;
+        document.getElementById('txCategory').value = tx.category;
+        document.getElementById('txNote').value = tx.note;
+        document.getElementById('txDate').value = tx.date;
+        addModal.classList.remove('hidden');
+        return;
+      }
       const btn = e.target.closest('button[data-delete-id]');
       if (!btn) return;
       const id = Number(btn.dataset.deleteId);
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveTransactions();
       render();
-      showToast('تم حذف العملية');
+      showToast(state.lang === 'en' ? 'Deleted' : 'تم حذف العملية');
+    });
+
+    document.getElementById('view-analytics').addEventListener('click', (e) => {
+      const row = e.target.closest('[data-filter-cat]');
+      if (!row) return;
+      const cat = row.dataset.filterCat;
+      state.search = cat;
+      document.getElementById('searchInput').value = cat;
+      switchTab('transactions');
+      render();
     });
 
     document.getElementById('transactionsList').addEventListener('change', (e) => {
@@ -1488,7 +1568,9 @@
     // Add Modal
     const addModal = document.getElementById('addModal');
     document.getElementById('openAddBtn').addEventListener('click', () => {
-      document.getElementById('txDate').value = `${state.month}-06`;
+      editingTxId = null;
+      document.getElementById('addForm').reset();
+      document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
       updateCategoryDropdown();
       addModal.classList.remove('hidden');
     });
@@ -1536,15 +1618,23 @@
       if (!amount || amount <= 0 || !note || !date) return;
 
       const month = getFinancialCycle(date);
-      state.transactions.push({
-        id: Date.now(),
-        month,
-        type: state.formType,
-        amount,
-        category,
-        note,
-        date
-      });
+      if (editingTxId) {
+        const idx = state.transactions.findIndex(t => t.id === editingTxId);
+        if (idx !== -1) {
+          state.transactions[idx] = { id: editingTxId, month, type: state.formType, amount, category, note, date };
+        }
+        editingTxId = null;
+      } else {
+        state.transactions.push({
+          id: Date.now(),
+          month,
+          type: state.formType,
+          amount,
+          category,
+          note,
+          date
+        });
+      }
       if (['2026-12', '2026-11', '2026-10'].includes(month)) {
         state.month = month;
         document.getElementById('monthSelect').value = month;
@@ -1566,89 +1656,137 @@
       });
     });
 
+    const USD_RATES = { 'ر.ع.': 0.385, 'ر.س.': 3.75, 'د.إ.': 3.6725, 'ج.م.': 50.0, '$': 1.0 };
+    function convertToSelectedCurrency(amt, fromCode) {
+      if (!fromCode) return amt;
+      const code = fromCode.toUpperCase();
+      const targetCode = CURRENCY_EN[state.currency] || state.currency;
+      if (code === targetCode || (code === 'ر.ع' && state.currency === 'ر.ع.')) return amt;
+      const usdPerUnit = { USD: 1, OMR: 1 / 0.385, SAR: 1 / 3.75, AED: 1 / 3.6725, EGP: 1 / 50.0, EUR: 1.08, GBP: 1.27 };
+      const inUsd = amt * (usdPerUnit[code] || 1);
+      return Number((inUsd * (USD_RATES[state.currency] || 1)).toFixed(state.currency === 'ر.ع.' ? 3 : 2));
+    }
+
     document.getElementById('parseSmsBtn').addEventListener('click', () => {
-      const text = document.getElementById('smsInput').value.trim();
-      if (!text) return;
+      const rawText = document.getElementById('smsInput').value.trim();
+      if (!rawText) return;
 
-      // استخراج الرصيد المتاح/الحالي إن وجد
-      const balMatch = text.match(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(\d+(?:\.\d+)?)/i);
-      if (balMatch) {
-        state.bankBalance = parseFloat(balMatch[1]);
-        saveJson(BANK_BALANCE_KEY, state.bankBalance);
-      }
+      // تقسيم النص إذا كان يحتوي على عدة رسائل بنكية
+      const parts = rawText
+        .split(/(?=زبوننا\s+الكريم|تم\s+استلام|تم\s+إيداع|حسابكم\s+رقم)/g)
+        .map(p => p.trim())
+        .filter(p => p.length > 8);
+      const messages = parts.length ? parts : [rawText];
 
-      // استبعاد أرقام البطاقات والحسابات والرصيد والتواريخ والأوقات قبل استخراج مبلغ العملية
-      const cleanedForAmount = text
-        .replace(/(?:رقم|بطاقة|حسابك?)\s*[\dXx*]+/g, ' ')
-        .replace(/\b\d*[Xx*]{2,}\d*\b/g, ' ')
-        .replace(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*\d+(?:\.\d+)?\s*(?:OMR|ر\.ع\.?|SAR|ر\.س\.?|AED|د\.إ\.?|EGP|ج\.م\.?|USD|\$)?/gi, ' ')
-        .replace(/\b\d{2,4}[-/]\d{2}[-/]\d{2,4}\b/g, ' ')
-        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ');
+      let addedCount = 0;
+      let skippedDup = 0;
+      let lastMonth = state.month;
 
-      const labeledAmount = cleanedForAmount.match(/(?:مبلغ|بمبلغ|بقيمة|قدرها)\s*(\d+(?:\.\d+)?)/);
-      const currencyAmount = cleanedForAmount.match(/(\d+(?:\.\d+)?)\s*(?:OMR|ر\.ع\.?|SAR|ر\.س\.?|AED|د\.إ\.?|EGP|ج\.م\.?|USD|\$)/i);
-      const fallbackAmount = cleanedForAmount.match(/(\d+(?:\.\d+)?)/);
-      const amount = labeledAmount ? parseFloat(labeledAmount[1])
-        : (currencyAmount ? parseFloat(currencyAmount[1])
-        : (fallbackAmount ? parseFloat(fallbackAmount[1]) : 10));
+      messages.forEach((text, idx) => {
+        const balMatch = text.match(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(?:OMR|SAR|AED|USD|EGP)?\s*(\d+(?:\.\d+)?)/i);
+        if (balMatch) {
+          state.bankBalance = parseFloat(balMatch[1]);
+          saveJson(BANK_BALANCE_KEY, state.bankBalance);
+        }
 
-      const isIncome = /(إيداع|تحويل وارد|راتب|استلام|أودع)/.test(text);
-      const type = isIncome ? 'income' : 'expense';
+        const cleanedForAmount = text
+          .replace(/(?:رقم|بطاقة|حسابك?)\s*[\dXx*]+/g, ' ')
+          .replace(/\b\d*[Xx*]{2,}\d*\b/g, ' ')
+          .replace(/(?:ال)?رصيد(?:كم)?\s*(?:الحالي|المتبقي|المتاح)?\s*(?:هو|:)?\s*(?:OMR|SAR|AED|USD|EGP)?\s*\d+(?:\.\d+)?\s*(?:OMR|ر\.ع\.?|SAR|ر\.س\.?|AED|د\.إ\.?|EGP|ج\.م\.?|USD|\$)?/gi, ' ')
+          .replace(/\b\d{2,4}[-/]\d{2}[-/]\d{2,4}\b/g, ' ')
+          .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ');
 
-      let category = isIncome ? 'تحويلات ومكافآت' : 'تسوق ومستلزمات';
-      if (isIncome && /راتب/.test(text)) category = 'راتب ثابت';
-      else if (isIncome && /(عمل حر|تصميم|مشروع)/.test(text)) category = 'عمل حر';
-      else if (!isIncome && /(مطعم|مقهى|قهوة|كافيه)/.test(text)) category = 'طعام ومقاهي';
-      else if (!isIncome && /(وقود|بنزين|محطة)/.test(text)) category = 'مواصلات ووقود';
-      else if (!isIncome && /(كهرباء|ماء|إيجار|إنترنت)/.test(text)) category = 'سكن وفواتير';
-      else if (!isIncome && /(صدقة|زكاة|تبرع|وقف|خيري)/.test(text)) category = 'الصدقات والزكاة';
-      else if (!isIncome && /(تحويل|حولت|محول)/.test(text)) category = 'تحويلات';
-      else if (!isIncome && /(HYPERMARKET|SUPERMARKET|MARKET|سوبرماركت|هايبرماركت|متجر)/i.test(text)) category = 'تسوق ومستلزمات';
+        const labeledAmount = cleanedForAmount.match(/(?:مبلغ|بمبلغ|بقيمة|قدرها)\s*(\d+(?:\.\d+)?)(?:\s*(OMR|USD|SAR|AED|GBP|EUR|EGP))?/i);
+        const currencyAmount = cleanedForAmount.match(/(\d+(?:\.\d+)?)\s*(OMR|USD|SAR|AED|GBP|EUR|EGP|ر\.ع\.?)/i);
+        const fallbackAmount = cleanedForAmount.match(/(\d+(?:\.\d+)?)/);
 
-      const toAccountMatch = text.match(/لحساب\s*(?:بإسم|باسم)\s+(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
-      const merchantAtMatch = text.match(/لدى\s+(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
-      const fromPersonMatch = text.match(/من\s+(?!بطاقتك|حسابك)(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
-      const note = toAccountMatch ? toAccountMatch[1].trim()
-        : (merchantAtMatch ? merchantAtMatch[1].trim()
-        : (fromPersonMatch ? fromPersonMatch[1].trim() : text.slice(0, 32)));
+        const rawAmount = labeledAmount ? parseFloat(labeledAmount[1])
+          : (currencyAmount ? parseFloat(currencyAmount[1])
+          : (fallbackAmount ? parseFloat(fallbackAmount[1]) : 10));
+        const detectedCur = (labeledAmount && labeledAmount[2]) || (currencyAmount && currencyAmount[2]) || '';
+        const amount = convertToSelectedCurrency(rawAmount, detectedCur);
 
-      const savedRule = state.merchantRules[note.toLowerCase()];
-      if (savedRule) category = savedRule;
+        const isIncome = /(إيداع|تحويل وارد|راتب|استلام|أودع)/.test(text);
+        const type = isIncome ? 'income' : 'expense';
 
-      let txDate = `${state.month}-06`;
-      const dmyMatch = text.match(/(\d{2})-(\d{2})-(\d{4})/);
-      const ymdMatch = text.match(/(\d{4})-(\d{2})-(\d{2})/);
-      if (ymdMatch) {
-        txDate = `${ymdMatch[1]}-${ymdMatch[2]}-${ymdMatch[3]}`;
-      } else if (dmyMatch) {
-        txDate = `${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}`;
-      }
+        let category = isIncome ? 'تحويلات ومكافآت' : 'تسوق ومستلزمات';
+        if (isIncome && /راتب/.test(text)) category = 'راتب ثابت';
+        else if (isIncome && /(عمل حر|تصميم|مشروع)/.test(text)) category = 'عمل حر';
+        else if (!isIncome && /(مطعم|مقهى|قهوة|كافيه)/.test(text)) category = 'طعام ومقاهي';
+        else if (!isIncome && /(وقود|بنزين|محطة|SHELL|OMANOIL|MAHA)/i.test(text)) category = 'مواصلات ووقود';
+        else if (!isIncome && /(كهرباء|ماء|إيجار|إنترنت|OOREDOO|OMANTEL)/i.test(text)) category = 'سكن وفواتير';
+        else if (!isIncome && /(صدقة|زكاة|تبرع|وقف|خيري)/.test(text)) category = 'الصدقات والزكاة';
+        else if (!isIncome && /(تحويل|حولت|محول)/.test(text)) category = 'تحويلات';
+        else if (!isIncome && /(HYPERMARKET|SUPERMARKET|MARKET|سوبرماركت|هايبرماركت|متجر)/i.test(text)) category = 'تسوق ومستلزمات';
 
-      const txMonth = getFinancialCycle(txDate);
+        const toAccountMatch = text.match(/لحساب\s*(?:بإسم|باسم)\s+(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+        const merchantAtMatch = text.match(/لدى\s+(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+        const fromPersonMatch = text.match(/من\s+(?!بطاقتك|حسابك)(.+?)(?=\s+(?:في\s+حسابك|الرصيد|بتاريخ|$))/);
+        let note = toAccountMatch ? toAccountMatch[1].trim()
+          : (merchantAtMatch ? merchantAtMatch[1].trim()
+          : (fromPersonMatch ? fromPersonMatch[1].trim() : text.slice(0, 32)));
+        note = note.replace(/\s+/g, ' ').trim();
+        if (detectedCur && detectedCur.toUpperCase() !== (CURRENCY_EN[state.currency] || state.currency)) {
+          note += ` (${rawAmount} ${detectedCur.toUpperCase()})`;
+        }
+
+        const savedRule = state.merchantRules[note.toLowerCase()];
+        if (savedRule) category = savedRule;
+
+        let txDate = `${state.month}-06`;
+        const dmyMatch = text.match(/(\d{2})-(\d{2})-(\d{4})/);
+        const ymdMatch = text.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (ymdMatch) {
+          txDate = `${ymdMatch[1]}-${ymdMatch[2]}-${ymdMatch[3]}`;
+        } else if (dmyMatch) {
+          txDate = `${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}`;
+        }
+
+        const txMonth = getFinancialCycle(txDate);
+        lastMonth = txMonth;
+
+        // منع التكرار
+        const isDup = state.transactions.some(t =>
+          t.date === txDate && t.type === type && Math.abs(Number(t.amount) - amount) < 0.002 && t.note === note
+        );
+        if (isDup) {
+          skippedDup++;
+          return;
+        }
+
+        state.transactions.push({
+          id: Date.now() + idx,
+          month: txMonth,
+          type,
+          amount,
+          category,
+          note,
+          date: txDate
+        });
+        addedCount++;
+      });
+
       const monthSel = document.getElementById('monthSelect');
-      if (![...monthSel.options].some(o => o.value === txMonth)) {
+      if (![...monthSel.options].some(o => o.value === lastMonth)) {
         const opt = document.createElement('option');
-        opt.value = txMonth;
-        opt.textContent = txMonth;
+        opt.value = lastMonth;
+        opt.textContent = lastMonth;
         monthSel.appendChild(opt);
       }
-      state.month = txMonth;
-      monthSel.value = txMonth;
+      state.month = lastMonth;
+      monthSel.value = lastMonth;
 
-      state.transactions.push({
-        id: Date.now(),
-        month: txMonth,
-        type,
-        amount,
-        category,
-        note,
-        date: txDate
-      });
       saveTransactions();
       document.getElementById('smsInput').value = '';
       smsModal.classList.add('hidden');
       render();
-      showToast(`تم تسجيل ${isIncome ? 'دخل' : 'مصروف'} بتاريخ ${txDate}: ${formatMoney(amount)}`);
+      if (addedCount > 0 && skippedDup > 0) {
+        showToast(state.lang === 'en' ? `Added ${addedCount}, skipped ${skippedDup} duplicate` : `تمت إضافة ${addedCount} عمليات وتجاهل ${skippedDup} مكررة`);
+      } else if (addedCount > 0) {
+        showToast(state.lang === 'en' ? `Added ${addedCount} transaction(s)` : `تم تسجيل ${addedCount} عملية بنجاح`);
+      } else {
+        showToast(state.lang === 'en' ? 'Duplicate message skipped' : 'الرسالة مسجلة مسبقاً (تم منع التكرار)');
+      }
     });
 
     const I18N = {
@@ -1807,7 +1945,26 @@
         arBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
         enBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
       }
+      const monthsEn = { '2027-03': 'Mar 2027', '2027-02': 'Feb 2027', '2027-01': 'Jan 2027', '2026-12': 'Dec 2026', '2026-11': 'Nov 2026', '2026-10': 'Oct 2026' };
+      const monthsAr = { '2027-03': 'مارس 2027', '2027-02': 'فبراير 2027', '2027-01': 'يناير 2027', '2026-12': 'ديسمبر 2026', '2026-11': 'نوفمبر 2026', '2026-10': 'أكتوبر 2026' };
+      document.querySelectorAll('#monthSelect option').forEach(opt => {
+        opt.textContent = state.lang === 'en' ? (monthsEn[opt.value] || opt.value) : (monthsAr[opt.value] || opt.value);
+      });
+      document.querySelectorAll('#cycleStartSelect option').forEach(opt => {
+        opt.textContent = state.lang === 'en' ? `Day ${opt.value}` : `يوم ${opt.value}`;
+      });
+      const curNamesEn = { 'ر.ع.': 'OMR (Omani Rial)', 'ر.س.': 'SAR (Saudi Riyal)', 'د.إ.': 'AED (UAE Dirham)', 'ج.م.': 'EGP (Egyptian Pound)', '$': 'USD (US Dollar)' };
+      const curNamesAr = { 'ر.ع.': 'ر.ع. (عماني)', 'ر.س.': 'ر.س. (سعودي)', 'د.إ.': 'د.إ. (إماراتي)', 'ج.م.': 'ج.م. (مصري)', '$': '$ (دولار)' };
+      document.querySelectorAll('#currencySelect option').forEach(opt => {
+        opt.textContent = state.lang === 'en' ? (curNamesEn[opt.value] || opt.value) : (curNamesAr[opt.value] || opt.value);
+      });
+      const visEn = { goal: 'Based on monthly saving goal', actual: 'Based on this cycle net', average: 'Based on average across cycles' };
+      const visAr = { goal: 'حسب هدف التوفير الشهري', actual: 'حسب صافي هذا الشهر الفعلي', average: 'حسب صافي هذا الشهر والأشهر السابقة' };
+      document.querySelectorAll('#visionBasisSelect option').forEach(opt => {
+        opt.textContent = state.lang === 'en' ? visEn[opt.value] : visAr[opt.value];
+      });
       saveJson(LANG_KEY, state.lang);
+      render();
     }
 
     function applyTheme(theme) {
