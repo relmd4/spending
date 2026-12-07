@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v1.5" />
+  <meta name="app-version" content="v1.6" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -340,7 +340,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.5</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.6</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -599,6 +599,22 @@
       </form>
       <button type="button" id="applyRecurringBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
         تسجيل القوالب الثابتة للشهر الحالي الآن
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: View Raw SMS of Transaction -->
+  <div id="smsDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="smsDetailTitle" class="text-base font-extrabold text-slate-900">نص الرسالة البنكية</h3>
+        <button type="button" id="closeSmsDetailBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="smsDetailBody" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed select-all"></div>
+      <button type="button" id="closeSmsDetailOkBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition">
+        إغلاق
       </button>
     </div>
   </div>
@@ -1139,7 +1155,7 @@
           const sign = isExcl ? '' : (isInc ? '+' : '-');
           const catList = isExcl ? EXCLUDED_CATEGORIES : (isInc ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
           return `
-            <div class="py-3 flex items-center justify-between gap-2">
+            <div data-view-id="${t.id}" class="py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/70 rounded-xl px-1 transition">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}">
                   <i data-lucide="${iconName}" class="w-4 h-4"></i>
@@ -1472,8 +1488,13 @@
       render();
     });
 
+    const smsDetailModal = document.getElementById('smsDetailModal');
+    document.getElementById('closeSmsDetailBtn').addEventListener('click', () => smsDetailModal.classList.add('hidden'));
+    document.getElementById('closeSmsDetailOkBtn').addEventListener('click', () => smsDetailModal.classList.add('hidden'));
+
     let editingTxId = null;
     document.getElementById('transactionsList').addEventListener('click', (e) => {
+      if (e.target.closest('select[data-cat-id]')) return;
       const editBtn = e.target.closest('button[data-edit-id]');
       if (editBtn) {
         const id = Number(editBtn.dataset.editId);
@@ -1490,12 +1511,26 @@
         return;
       }
       const btn = e.target.closest('button[data-delete-id]');
-      if (!btn) return;
-      const id = Number(btn.dataset.deleteId);
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveTransactions();
-      render();
-      showToast(state.lang === 'en' ? 'Deleted' : 'تم حذف العملية');
+      if (btn) {
+        const id = Number(btn.dataset.deleteId);
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        saveTransactions();
+        render();
+        showToast(state.lang === 'en' ? 'Deleted' : 'تم حذف العملية');
+        return;
+      }
+      const row = e.target.closest('[data-view-id]');
+      if (row) {
+        const id = Number(row.dataset.viewId);
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+        document.getElementById('smsDetailTitle').textContent = state.lang === 'en' ? 'Bank SMS Text' : 'نص الرسالة البنكية';
+        document.getElementById('closeSmsDetailOkBtn').textContent = state.lang === 'en' ? 'Close' : 'إغلاق';
+        document.getElementById('smsDetailBody').textContent = tx.rawSms
+          ? tx.rawSms
+          : (state.lang === 'en' ? 'Added manually (no bank SMS).' : 'تمت إضافة هذه العملية يدوياً (لا توجد رسالة نصية).');
+        smsDetailModal.classList.remove('hidden');
+      }
     });
 
     document.getElementById('view-analytics').addEventListener('click', (e) => {
@@ -1768,10 +1803,12 @@
         const savedRule = state.merchantRules[note.toLowerCase()];
         if (savedRule) category = savedRule;
 
-        // 6. استخراج التاريخ (YYYY-MM-DD أو DD-MM-YYYY أو DD/MM/YYYY)
+        // 6. استخراج التاريخ من داخل نص الرسالة (بعد كلمة بتاريخ أو on)
         let txDate = new Date().toISOString().slice(0, 10);
-        const ymdMatch = text.match(/(\d{4})[-/](\d{2})[-/](\d{2})/);
-        const dmyMatch = text.match(/(\d{2})[-/](\d{2})[-/](\d{4})/);
+        const dateTargetMatch = text.match(/(?:بتاريخ|on)\s*(\d{2,4}[-/]\d{2}[-/]\d{2,4})/i);
+        const dateSource = dateTargetMatch ? dateTargetMatch[1] : text;
+        const ymdMatch = dateSource.match(/(\d{4})[-/](\d{2})[-/](\d{2})/);
+        const dmyMatch = dateSource.match(/(\d{2})[-/](\d{2})[-/](\d{4})/);
         if (ymdMatch) {
           txDate = `${ymdMatch[1]}-${ymdMatch[2]}-${ymdMatch[3]}`;
         } else if (dmyMatch) {
@@ -1791,15 +1828,14 @@
           if (matchingDebit) {
             matchingDebit.note = state.lang === 'en' ? `Transfer to ${note}` : `تحويل إلى ${note}`;
             matchingDebit.category = 'تحويلات';
+            matchingDebit.rawSms = (matchingDebit.rawSms ? matchingDebit.rawSms + '\n---\n' : '') + text;
             skippedDup++;
             return;
           }
         }
 
-        // منع التكرار
-        const isDup = state.transactions.some(t =>
-          t.date === txDate && t.type === type && Math.abs(Number(t.amount) - amount) < 0.002 && t.note === note
-        );
+        // منع تكرار نفس الرسالة حرفياً فقط (حتى لا تُحذف عمليات منفصلة بنفس المبلغ في نفس اليوم)
+        const isDup = state.transactions.some(t => t.rawSms && t.rawSms === text);
         if (isDup) {
           skippedDup++;
           return;
@@ -1812,7 +1848,8 @@
           amount,
           category,
           note,
-          date: txDate
+          date: txDate,
+          rawSms: text
         });
         addedCount++;
       });
