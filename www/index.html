@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v1.6" />
+  <meta name="app-version" content="v1.7" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -340,7 +340,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.6</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v1.7</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -1707,13 +1707,16 @@
       if (!rawText) return;
 
       // تقسيم النص عند بدايات رسائل بنك ظفار (عربي أو إنجليزي) وتجاهل نصوص الواجهة والرسائل غير المالية
-      const normalizedRaw = rawText.replace(/\r/g, '\n');
+      const normalizedRaw = rawText
+        .replace(/\r/g, '\n')
+        .replace(/Sender\s+can['’]?t\s+accept\s+replies[\s\S]*/i, '');
       const parts = normalizedRaw
-        .split(/(?=زبوننا\s+الكريم|زبوننا\s+العزيز|تم\s+استلام|تم\s+إيداع|حسابكم\s+رقم|0101[Xx*]+\d+|Transaction\s+for)/gi)
+        .split(/(?=زبوننا\s+الكريم|زبوننا\s+العزيز|تم\s+استلام|تم\s+إيداع|حسابكم|0101[\dXx*]{5,}|Transaction\s+for)/gi)
         .map(p => p.replace(/\s+/g, ' ').trim())
         .filter(p => p.length > 15);
       const messages = (parts.length ? parts : [normalizedRaw.replace(/\s+/g, ' ').trim()])
         .filter(t => /(?:قد\s+خصم|قد\s+أدخل|تم\s+استلام|طلب\s+تحويل|has\s+been\s+reversed)/i.test(t))
+        .filter(t => /(?:بتاريخ|on\s+\d{2}[/-]\d{2}[/-]\d{4}|طلب\s+تحويل)/i.test(t))
         .filter(t => !/(?:رقم\s+سري\s+غير\s+صحيح|كلمة\s+المرور\s+لمرة\s+واحدة)/i.test(t));
 
       if (!messages.length) {
@@ -2106,7 +2109,42 @@
       }
       statusEl.textContent = 'جاري قراءة النص من الصورة...';
       try {
-        const result = await window.Tesseract.recognize(file, 'ara+eng', {
+        // تحسين الصورة قبل القراءة (تكبير + عكس الألوان تلقائياً إذا كانت لقطة الشاشة داكنة)
+        const preppedSource = await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = img.width < 1200 ? 1.5 : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const d = imgData.data;
+              let lumaSum = 0;
+              for (let i = 0; i < d.length; i += 16) {
+                lumaSum += (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114);
+              }
+              const avgLuma = lumaSum / (d.length / 16);
+              if (avgLuma < 120) {
+                for (let i = 0; i < d.length; i += 4) {
+                  d[i] = 255 - d[i];
+                  d[i+1] = 255 - d[i+1];
+                  d[i+2] = 255 - d[i+2];
+                }
+                ctx.putImageData(imgData, 0, 0);
+              }
+              resolve(canvas);
+            } catch (err) {
+              resolve(file);
+            }
+          };
+          img.onerror = () => resolve(file);
+          img.src = URL.createObjectURL(file);
+        });
+
+        const result = await window.Tesseract.recognize(preppedSource, 'ara+eng', {
           logger: (m) => {
             if (m.status === 'recognizing text' && m.progress) {
               statusEl.textContent = `جاري القراءة... ${Math.round(m.progress * 100)}%`;
