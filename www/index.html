@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.5" />
+  <meta name="app-version" content="v2.6" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -344,7 +344,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.5</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.6</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -1215,7 +1215,7 @@
         })
         .reduce((sum, t) => sum + Number(t.amount), 0);
       const weeklyRefunds = state.transactions
-        .filter(t => t.type === 'income' && /مسترد|استرداد/i.test(t.category) && t.date)
+        .filter(t => t.type === 'income' && t.category !== 'راتب ثابت' && t.date)
         .filter(t => {
           const td = new Date(t.date + 'T00:00:00');
           return td >= weekStart && td <= weekEnd;
