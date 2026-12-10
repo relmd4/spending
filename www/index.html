@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.6" />
+  <meta name="app-version" content="v2.7" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -324,12 +324,7 @@
             <button type="button" data-filter="excluded" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">ما ينحسب</button>
           </div>
           <input id="searchInput" type="search" placeholder="ابحث عن جهة أو وصف..." class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="resetDemoBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2 py-1.5 rounded-lg border border-slate-200 transition">
-            إعادة ضبط التجربة
-          </button>
-          <button id="clearAllBtn" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 transition">
-            مسح الكل
-          </button>
+
         </div>
       </div>
 
@@ -344,7 +339,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.6</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.7</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -460,6 +455,21 @@
           </label>
         </div>
       </section>
+
+      <section id="dataManagementSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">إدارة البيانات</h2>
+          <p class="text-xs text-slate-500">استعادة البيانات التجريبية أو مسح جميع السجلات المحفوظة</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="resetDemoBtn" type="button" class="flex items-center justify-center gap-2 text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 transition">
+            إعادة ضبط التجربة
+          </button>
+          <button id="clearAllBtn" type="button" class="flex items-center justify-center gap-2 text-xs font-bold text-rose-600 hover:bg-rose-50 px-4 py-2.5 rounded-xl border border-rose-200 transition">
+            مسح الكل
+          </button>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -508,7 +518,14 @@
 
         <div>
           <label for="txAmount" class="block text-xs font-bold text-slate-700 mb-1">المبلغ</label>
-          <input id="txAmount" type="number" step="0.001" min="0.001" required placeholder="مثال: 25.500" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex items-center gap-2">
+            <input id="txAmount" type="number" step="0.001" min="0.001" required placeholder="مثال: 25.500" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="txCurrencySelect" aria-label="العملة" class="w-24 shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="OMR">ر.ع.</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <p id="txCurrencyPreview" class="hidden text-[11px] font-bold text-indigo-600 mt-1"></p>
         </div>
 
         <div>
@@ -640,6 +657,27 @@
         </button>
         <button type="button" id="closeSmsDetailOkBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">
           إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Data Action -->
+  <div id="confirmDataModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirmDataTitle" class="text-base font-extrabold text-slate-900">تأكيد الإجراء</h3>
+      </div>
+      <p id="confirmDataMsg" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="confirmDataCancelBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">
+          إلغاء
+        </button>
+        <button type="button" id="confirmDataExecBtn" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-sm transition">
+          تأكيد
         </button>
       </div>
     </div>
@@ -895,7 +933,9 @@
       return Object.entries(map).sort((a, b) => b[1] - a[1]);
     }
 
-    function renderBreakdownList(containerId, entries, total, colors, emptyMsg, isExpense = false) {
+    const expandedAnalyticsCats = new Set();
+
+    function renderBreakdownList(containerId, entries, total, colors, emptyMsg, isExpense = false, rawItems = []) {
       const container = document.getElementById(containerId);
       if (!entries.length) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">${emptyMsg}</p>`;
@@ -922,19 +962,70 @@
           }
         }
 
-        return `
-          <div data-filter-cat="${cat}" class="space-y-1 cursor-pointer hover:bg-slate-50 p-1 -m-1 rounded-lg transition">
-            <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${color}"></span>
-                <span class="text-slate-700">${trCat(cat)}</span>
-                ${budgetBadge}
+        if (!isExpense) {
+          return `
+            <div data-filter-cat="${cat}" class="space-y-1 cursor-pointer hover:bg-slate-50 p-1 -m-1 rounded-lg transition">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${color}"></span>
+                  <span class="text-slate-700">${trCat(cat)}</span>
+                  ${budgetBadge}
+                </div>
+                <div class="text-slate-900">${formatMoney(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></div>
               </div>
-              <div class="text-slate-900">${formatMoney(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${barPct}%; background:${color}"></div>
+              </div>
             </div>
-            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full rounded-full transition-all" style="width:${barPct}%; background:${color}"></div>
+          `;
+        }
+
+        const isOpen = expandedAnalyticsCats.has(cat);
+        const subMap = {};
+        rawItems.forEach(t => {
+          if (getMainCategory(t.category) === cat) {
+            subMap[t.category] = (subMap[t.category] || 0) + Number(t.amount);
+          }
+        });
+        const subEntries = Object.entries(subMap).sort((a, b) => b[1] - a[1]);
+        const subSum = subEntries.reduce((s, [, v]) => s + v, 0) || val;
+        const subHtml = isOpen ? `
+          <div class="mt-2 pt-2 pr-3 pl-1 border-t border-slate-100 space-y-2">
+            ${subEntries.map(([subCat, subVal]) => {
+              const subPct = subSum > 0 ? Math.round((subVal / subSum) * 100) : 0;
+              const subLabel = subCat === cat ? (state.lang === 'en' ? 'General' : 'عام') : trCat(subCat);
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-1 text-[11px] font-semibold">
+                    <span class="text-slate-600 truncate">${subLabel}</span>
+                    <span class="text-slate-800 whitespace-nowrap">${formatMoney(subVal)} <span class="text-slate-400 font-normal">(${subPct}%)</span></span>
+                  </div>
+                  <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${subPct}%; background:${color}; opacity:0.8"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-xl p-1.5 -m-1.5 transition hover:bg-slate-50/70">
+            <div data-toggle-cat="${cat}" class="space-y-1 cursor-pointer select-none">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${color}"></span>
+                  <span class="text-slate-700">${trCat(cat)}</span>
+                  ${budgetBadge}
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                </div>
+                <div class="text-slate-900">${formatMoney(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${barPct}%; background:${color}"></div>
+              </div>
             </div>
+            ${subHtml}
           </div>
         `;
       }).join('');
@@ -1272,7 +1363,7 @@
       expenseChartInst = renderChart('expenseChart', expenseChartInst, expenseEntries, EXPENSE_COLORS, 'لا توجد مصاريف');
 
       renderBreakdownList('incomeBreakdownList', incomeEntries, totalIncome, INCOME_COLORS, 'لا توجد مداخيل مسجلة لهذا الشهر');
-      renderBreakdownList('expenseBreakdownList', expenseEntries, totalExpense, EXPENSE_COLORS, 'لا توجد مصاريف مسجلة لهذا الشهر', true);
+      renderBreakdownList('expenseBreakdownList', expenseEntries, totalExpense, EXPENSE_COLORS, 'لا توجد مصاريف مسجلة لهذا الشهر', true, expenses);
 
       // Filter list
       const q = state.search.trim().toLowerCase();
@@ -1687,6 +1778,8 @@
         state.formType = tx.type;
         updateCategoryDropdown();
         document.getElementById('txAmount').value = tx.amount;
+        document.getElementById('txCurrencySelect').value = 'OMR';
+        updateTxCurrencyPreview();
         document.getElementById('txCategory').value = tx.category; document.getElementById('txCategoryBtnText').textContent = trCat(tx.category);
         document.getElementById('txNote').value = tx.note;
         document.getElementById('txDate').value = tx.date;
@@ -1718,6 +1811,14 @@
     });
 
     document.getElementById('view-analytics').addEventListener('click', (e) => {
+      const toggleRow = e.target.closest('[data-toggle-cat]');
+      if (toggleRow) {
+        const cat = toggleRow.dataset.toggleCat;
+        if (expandedAnalyticsCats.has(cat)) expandedAnalyticsCats.delete(cat);
+        else expandedAnalyticsCats.add(cat);
+        render();
+        return;
+      }
       const row = e.target.closest('[data-filter-cat]');
       if (!row) return;
       const cat = row.dataset.filterCat;
@@ -1745,52 +1846,87 @@
       showToast(`تم تحديث الفئة وحفظ القاعدة للمتجر: ${newCat}`);
     });
 
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      state.transactions = JSON.parse(JSON.stringify(INITIAL_DATA));
-      saveTransactions();
-      render();
-      showToast('تمت استعادة البيانات التجريبية');
-    });
+    const confirmDataModal = document.getElementById('confirmDataModal');
+    let pendingDataAction = null;
 
-    let clearConfirmTimer = null;
-    let isClearArmed = false;
-    const clearAllBtn = document.getElementById('clearAllBtn');
-    clearAllBtn.addEventListener('click', () => {
-      if (!isClearArmed) {
-        isClearArmed = true;
-        clearAllBtn.textContent = 'انقر مرة اخرى للمسح';
-        clearAllBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
-        clearAllBtn.classList.remove('text-rose-600', 'hover:bg-rose-50');
-        showToast('انقر مرة اخرى للمسح');
-        clearTimeout(clearConfirmTimer);
-        clearConfirmTimer = setTimeout(() => {
-          isClearArmed = false;
-          clearAllBtn.textContent = 'مسح الكل';
-          clearAllBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
-          clearAllBtn.classList.add('text-rose-600', 'hover:bg-rose-50');
-        }, 4000);
-        return;
+    function openDataConfirmModal(action) {
+      pendingDataAction = action;
+      const isEn = state.lang === 'en';
+      const titleEl = document.getElementById('confirmDataTitle');
+      const msgEl = document.getElementById('confirmDataMsg');
+      const cancelBtn = document.getElementById('confirmDataCancelBtn');
+      const execBtn = document.getElementById('confirmDataExecBtn');
+      cancelBtn.textContent = isEn ? 'Cancel' : 'إلغاء';
+      if (action === 'reset') {
+        titleEl.textContent = isEn ? 'Reset Demo Data?' : 'تأكيد إعادة ضبط التجربة';
+        msgEl.textContent = isEn
+          ? 'Your current transactions will be replaced with sample demo records. Do you want to continue?'
+          : 'سيتم استبدال العمليات الحالية بالبيانات التجريبية الافتراضية. هل أنت متأكد من المتابعة؟';
+        execBtn.textContent = isEn ? 'Reset Demo' : 'إعادة الضبط';
+      } else {
+        titleEl.textContent = isEn ? 'Clear All Transactions?' : 'تأكيد مسح جميع البيانات';
+        msgEl.textContent = isEn
+          ? 'All saved transactions and bank balance will be permanently deleted. This cannot be undone.'
+          : 'سيتم حذف جميع العمليات المسجلة والرصيد البنكي نهائياً ولا يمكن التراجع عن هذا الإجراء.';
+        execBtn.textContent = isEn ? 'Delete All' : 'مسح الكل';
       }
-      clearTimeout(clearConfirmTimer);
-      isClearArmed = false;
-      clearAllBtn.textContent = 'مسح الكل';
-      clearAllBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
-      clearAllBtn.classList.add('text-rose-600', 'hover:bg-rose-50');
-      state.transactions = [];
-      state.bankBalance = null;
-      state.bankBalanceDate = '';
-      saveJson(BANK_BALANCE_KEY, null);
-      saveJson(BANK_BAL_DATE_KEY, '');
-      saveTransactions();
-      render();
-      showToast('تم مسح جميع العمليات');
+      confirmDataModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => openDataConfirmModal('reset'));
+    document.getElementById('clearAllBtn').addEventListener('click', () => openDataConfirmModal('clear'));
+    document.getElementById('confirmDataCancelBtn').addEventListener('click', () => {
+      pendingDataAction = null;
+      confirmDataModal.classList.add('hidden');
+    });
+    document.getElementById('confirmDataExecBtn').addEventListener('click', () => {
+      const isEn = state.lang === 'en';
+      if (pendingDataAction === 'reset') {
+        state.transactions = JSON.parse(JSON.stringify(INITIAL_DATA));
+        saveTransactions();
+        render();
+        showToast(isEn ? 'Demo data restored' : 'تمت استعادة البيانات التجريبية');
+      } else if (pendingDataAction === 'clear') {
+        state.transactions = [];
+        state.bankBalance = null;
+        state.bankBalanceDate = '';
+        saveJson(BANK_BALANCE_KEY, null);
+        saveJson(BANK_BAL_DATE_KEY, '');
+        saveTransactions();
+        render();
+        showToast(isEn ? 'All transactions cleared' : 'تم مسح جميع العمليات');
+      }
+      pendingDataAction = null;
+      confirmDataModal.classList.add('hidden');
     });
 
     // Add Modal
     const addModal = document.getElementById('addModal');
+    function updateTxCurrencyPreview() {
+      const curSel = document.getElementById('txCurrencySelect');
+      const amtInp = document.getElementById('txAmount');
+      const previewEl = document.getElementById('txCurrencyPreview');
+      if (!curSel || !amtInp || !previewEl) return;
+      const val = parseFloat(amtInp.value);
+      if (curSel.value === 'USD' && val > 0) {
+        const omrVal = (val * 0.385).toFixed(3);
+        previewEl.textContent = state.lang === 'en'
+          ? `= ${omrVal} OMR (rate 0.385)`
+          : `= ${omrVal} ر.ع. (سعر الصرف 0.385)`;
+        previewEl.classList.remove('hidden');
+      } else {
+        previewEl.classList.add('hidden');
+      }
+    }
+    document.getElementById('txAmount').addEventListener('input', updateTxCurrencyPreview);
+    document.getElementById('txCurrencySelect').addEventListener('change', updateTxCurrencyPreview);
+
     document.getElementById('openAddBtn').addEventListener('click', () => {
       editingTxId = null;
       document.getElementById('addForm').reset();
+      document.getElementById('txCurrencySelect').value = 'OMR';
+      updateTxCurrencyPreview();
       document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
       updateCategoryDropdown();
       addModal.classList.remove('hidden');
@@ -1844,11 +1980,18 @@
 
     document.getElementById('addForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const amount = parseFloat(document.getElementById('txAmount').value);
+      const rawAmount = parseFloat(document.getElementById('txAmount').value);
+      const txCur = document.getElementById('txCurrencySelect').value;
       const category = document.getElementById('txCategory').value;
-      const note = document.getElementById('txNote').value.trim();
+      let note = document.getElementById('txNote').value.trim();
       const date = document.getElementById('txDate').value;
-      if (!amount || amount <= 0 || !note || !date) return;
+      if (!rawAmount || rawAmount <= 0 || !note || !date) return;
+      let amount = rawAmount;
+      if (txCur === 'USD') {
+        amount = Number((rawAmount * 0.385).toFixed(3));
+        const usdTag = `(${rawAmount} USD)`;
+        if (!note.includes(usdTag)) note = `${note} ${usdTag}`;
+      }
 
       const month = getFinancialCycle(date);
       if (editingTxId) {
@@ -2239,8 +2382,10 @@
       setTxt('#view-settings section:nth-child(3) p', t.backupSub);
       setTxt('#exportBackupBtn span', t.exportBtn);
       setTxt('#view-settings section:nth-child(3) label span', t.importBtn);
+      setTxt('#dataManagementSection h2', isEn ? 'Data Management' : 'إدارة البيانات');
+      setTxt('#dataManagementSection p', isEn ? 'Restore sample data or erase all saved records' : 'استعادة البيانات التجريبية أو مسح جميع السجلات المحفوظة');
       setTxt('#resetDemoBtn', t.resetBtn);
-      if (!isClearArmed) setTxt('#clearAllBtn', t.clearBtn);
+      setTxt('#clearAllBtn', t.clearBtn);
 
       const arBtn = document.getElementById('langArBtn');
       const enBtn = document.getElementById('langEnBtn');
