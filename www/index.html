@@ -71,16 +71,42 @@
       transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.25s ease;
     }
     .aurora-emerald {
-      box-shadow: 0 0 28px rgba(0, 184, 148, 0.35), 0 10px 25px -5px rgba(0, 184, 148, 0.25);
-      border: 1px solid rgba(0, 184, 148, 0.45);
+      background:
+        radial-gradient(120% 85% at 15% 10%, rgba(16, 185, 129, 0.42) 0%, transparent 55%),
+        radial-gradient(95% 80% at 85% 85%, rgba(0, 184, 148, 0.36) 0%, transparent 58%),
+        radial-gradient(70% 60% at 55% 35%, rgba(108, 92, 231, 0.22) 0%, transparent 65%),
+        linear-gradient(135deg, #0b2926 0%, #0d1f2d 55%, #12132a 100%) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 0 34px rgba(0, 184, 148, 0.38), 0 14px 30px -8px rgba(6, 78, 59, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.42);
     }
     .aurora-amber {
-      box-shadow: 0 0 28px rgba(245, 158, 11, 0.38), 0 10px 25px -5px rgba(245, 158, 11, 0.25);
-      border: 1px solid rgba(251, 191, 36, 0.50);
+      background:
+        radial-gradient(120% 85% at 15% 10%, rgba(245, 158, 11, 0.38) 0%, transparent 55%),
+        radial-gradient(95% 80% at 85% 85%, rgba(251, 191, 36, 0.30) 0%, transparent 58%),
+        radial-gradient(70% 60% at 55% 35%, rgba(108, 92, 231, 0.18) 0%, transparent 65%),
+        linear-gradient(135deg, #2a1f0b 0%, #1e1b2e 55%, #12132a 100%) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 0 34px rgba(245, 158, 11, 0.40), 0 14px 30px -8px rgba(120, 53, 15, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(251, 191, 36, 0.48);
     }
     .aurora-coral {
-      box-shadow: 0 0 28px rgba(251, 113, 133, 0.36), 0 10px 25px -5px rgba(251, 113, 133, 0.22);
-      border: 1px solid rgba(251, 113, 133, 0.45);
+      background:
+        radial-gradient(120% 85% at 15% 10%, rgba(251, 113, 133, 0.38) 0%, transparent 55%),
+        radial-gradient(95% 80% at 85% 85%, rgba(244, 63, 94, 0.28) 0%, transparent 58%),
+        radial-gradient(70% 60% at 55% 35%, rgba(108, 92, 231, 0.20) 0%, transparent 65%),
+        linear-gradient(135deg, #2c1020 0%, #1c162b 55%, #12132a 100%) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 0 34px rgba(251, 113, 133, 0.38), 0 14px 30px -8px rgba(136, 19, 55, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.46);
+    }
+    #aiBehaviorBox, #aiBehaviorContent {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
     }
     @keyframes splashGlow {
       0%, 100% { filter: drop-shadow(0 0 14px rgba(108, 92, 231, 0.6)); }
@@ -95,19 +121,7 @@
 <body class="min-h-screen pb-28">
   <!-- Splash Screen -->
   <div id="splashScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 px-6 transition-opacity duration-500" style="background:#0f1021;">
-    <svg class="w-24 h-24 splash-logo-glow" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="malixGradSplash" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#6C5CE7"/>
-          <stop offset="100%" stop-color="#00B894"/>
-        </linearGradient>
-      </defs>
-      <rect width="120" height="120" rx="28" fill="#12132A"/>
-      <path d="M60 16L96 30V58C96 81 79 98 60 105C41 98 24 81 24 58V30L60 16Z" stroke="url(#malixGradSplash)" stroke-width="5" fill="rgba(108,92,231,0.12)"/>
-      <rect x="37" y="45" width="46" height="32" rx="7" stroke="url(#malixGradSplash)" stroke-width="4" fill="#12132A"/>
-      <path d="M43 67L54 57L63 63L77 49" stroke="#00B894" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M84 26L86.5 32.5L93 35L86.5 37.5L84 44L81.5 37.5L75 35L81.5 32.5L84 26Z" fill="#00B894"/>
-    </svg>
+    <img src="icon-192.png" alt="Malix" class="w-24 h-24 rounded-3xl object-cover splash-logo-glow" />
     <div class="text-center space-y-1">
       <div class="text-3xl font-extrabold tracking-tight text-white">Malix</div>
       <p id="splashTagline" class="text-xs font-semibold text-emerald-300/90">تحكّم بذكاء.. ادّخر بثقة</p>
@@ -118,29 +132,17 @@
   <canvas id="confettiCanvas" class="hidden fixed inset-0 z-[90] pointer-events-none"></canvas>
   <!-- Compact Single-Row Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <svg class="w-8 h-8 shrink-0 rounded-xl shadow-xs" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="malixGradHdr" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#6C5CE7"/>
-              <stop offset="100%" stop-color="#00B894"/>
-            </linearGradient>
-          </defs>
-          <rect width="120" height="120" rx="28" fill="#12132A"/>
-          <path d="M60 16L96 30V58C96 81 79 98 60 105C41 98 24 81 24 58V30L60 16Z" stroke="url(#malixGradHdr)" stroke-width="6" fill="rgba(108,92,231,0.14)"/>
-          <rect x="37" y="45" width="46" height="32" rx="7" stroke="url(#malixGradHdr)" stroke-width="4.5" fill="#12132A"/>
-          <path d="M43 67L54 57L63 63L77 49" stroke="#00B894" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M84 26L86.5 32.5L93 35L86.5 37.5L84 44L81.5 37.5L75 35L81.5 32.5L84 26Z" fill="#00B894"/>
-        </svg>
-        <div class="min-w-0 leading-tight">
-          <h1 class="text-base font-extrabold text-slate-900 truncate">Malix</h1>
-          <span id="appSubtitle" class="block text-[10px] font-semibold text-slate-400 truncate">ماليكس</span>
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5">
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2 shrink-0 text-right rtl:text-right ltr:text-left cursor-pointer focus:outline-none">
+        <img src="icon-192.png" alt="Malix" class="w-9 h-9 shrink-0 rounded-xl object-cover shadow-xs" />
+        <div class="leading-tight shrink-0">
+          <h1 class="text-base font-extrabold text-slate-900 whitespace-nowrap">Malix</h1>
+          <span id="appSubtitle" class="block text-[10px] font-semibold text-slate-400 whitespace-nowrap">ماليكس</span>
         </div>
-      </div>
+      </button>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <select id="monthSelect" aria-label="اختر الشهر" class="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <select id="monthSelect" aria-label="اختر الشهر" class="bg-slate-100 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 sm:px-2 py-1.5 max-w-[92px] sm:max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="2027-03">مارس 2027</option>
           <option value="2027-02">فبراير 2027</option>
           <option value="2027-01">يناير 2027</option>
@@ -373,9 +375,9 @@
           <span id="shareSummaryBtnLbl">مشاركة بطاقة ملخص الشهر</span>
         </button>
       </div>
-      <div id="aiBehaviorBox" class="hidden relative rounded-xl p-4 text-xs text-slate-100 leading-relaxed border border-indigo-400/30 shadow-md" style="background:#1e1e38;">
+      <div id="aiBehaviorBox" class="hidden relative rounded-xl p-4 text-xs text-slate-100 leading-relaxed border border-indigo-400/30 shadow-md" style="background:#1e1e38; height:auto; max-height:none; overflow:visible;">
         <button type="button" id="closeAiBehaviorBtn" aria-label="إغلاق" class="absolute top-2.5 left-2.5 rtl:left-2.5 ltr:right-2.5 ltr:left-auto w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xs font-bold transition">✕</button>
-        <div id="aiBehaviorContent" class="pt-1 space-y-1.5"></div>
+        <div id="aiBehaviorContent" class="pt-1 space-y-1.5 break-words" style="height:auto; max-height:none; overflow:visible;"></div>
       </div>
     </section>
 
@@ -385,10 +387,10 @@
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">من أين أتت المداخيل؟</h2>
-            <p class="text-xs text-slate-500">توزيع مصادر الدخل خلال الشهر</p>
+            <h2 id="incomeChartTitle" class="text-base font-extrabold text-slate-900">توزيع مصادر الدخل</h2>
+            <p id="incomeChartSub" class="text-xs text-slate-500">توزيع مصادر الدخل خلال الشهر</p>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">مصادر الدخل</span>
+          <span id="incomeChartBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">مصادر الدخل</span>
         </div>
         <div class="relative h-60 mb-4">
           <canvas id="incomeChart"></canvas>
@@ -400,10 +402,10 @@
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">أين ذهبت المصاريف؟</h2>
-            <p class="text-xs text-slate-500">توزيع أوجه الصرف خلال الشهر</p>
+            <h2 id="expenseChartTitle" class="text-base font-extrabold text-slate-900">أين ذهبت المصاريف؟</h2>
+            <p id="expenseChartSub" class="text-xs text-slate-500">توزيع أوجه الصرف خلال الشهر</p>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">وجهات الصرف</span>
+          <span id="expenseChartBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">وجهات الصرف</span>
         </div>
         <div class="relative h-60 mb-4">
           <canvas id="expenseChart"></canvas>
@@ -416,7 +418,7 @@
     <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-base font-extrabold text-slate-900">صرفك اليومي</h2>
+          <h2 id="dailyChartTitle" class="text-base font-extrabold text-slate-900">صرفك اليومي</h2>
           <p id="dailyStatsText" class="text-xs text-slate-500">المتوسط اليومي وأعلى يوم صرف خلال الدورة</p>
         </div>
         <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 text-xs font-bold">
@@ -588,32 +590,37 @@
         </div>
       </section>
 
-      <section id="geminiSettingsSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-        <div>
-          <h2 id="geminiSectionTitle" class="text-base font-extrabold text-slate-900">الذكاء الاصطناعي - Gemini AI</h2>
-          <p id="geminiSectionSub" class="text-xs text-slate-500">يُحفظ المفتاح محلياً على جهازك فقط لتشغيل التحليل الذكي والفواتير والصوت</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <details id="geminiSettingsSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm group">
+        <summary id="advancedDevSummary" class="flex items-center justify-between cursor-pointer list-none select-none">
           <div>
-            <label for="geminiApiKeyInput" id="geminiKeyLbl" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
-            <div class="flex items-center gap-1.5">
-              <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="button" id="toggleGeminiKeyBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 p-2 rounded-xl transition" title="إظهار/إخفاء">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-              </button>
+            <h2 id="geminiSectionTitle" class="text-base font-extrabold text-slate-900">إعدادات متقدمة (للمطور)</h2>
+            <p id="geminiSectionSub" class="text-xs text-slate-500">إعداد مفتاح Gemini API والموديل (محفوظ محلياً على جهازك فقط)</p>
+          </div>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0"></i>
+        </summary>
+        <div class="pt-4 mt-3 border-t border-slate-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="geminiApiKeyInput" id="geminiKeyLbl" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
+              <div class="flex items-center gap-1.5">
+                <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" id="toggleGeminiKeyBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 p-2 rounded-xl transition" title="إظهار/إخفاء">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="geminiModelInput" id="geminiModelLbl" class="block text-xs font-bold text-slate-700 mb-1">اسم الموديل</label>
+              <input id="geminiModelInput" type="text" value="gemini-3.5-flash" placeholder="gemini-3.5-flash" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
-          <div>
-            <label for="geminiModelInput" id="geminiModelLbl" class="block text-xs font-bold text-slate-700 mb-1">اسم الموديل</label>
-            <input id="geminiModelInput" type="text" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="saveGeminiBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">حفظ الإعدادات</button>
+            <button id="testGeminiBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl transition">اختبار الاتصال</button>
           </div>
+          <p id="geminiTestStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="saveGeminiBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">حفظ الإعدادات</button>
-          <button id="testGeminiBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl transition">اختبار الاتصال</button>
-        </div>
-        <p id="geminiTestStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
-      </section>
+      </details>
 
       <section id="dataManagementSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
         <div>
@@ -1049,6 +1056,30 @@
     </div>
   </div>
 
+  <!-- Quick Pulse & Instant Backup Modal -->
+  <div id="quickPulseModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="icon-192.png" alt="Malix" class="w-8 h-8 rounded-xl object-cover" />
+          <div>
+            <h3 id="quickPulseTitle" class="text-sm font-extrabold text-slate-900">النبض السريع والنسخ الاحتياطي</h3>
+            <p id="quickPulseSub" class="text-[11px] text-slate-500">ملخص فوري وحفظ نسخة من بياناتك</p>
+          </div>
+        </div>
+        <button type="button" id="closeQuickPulseBtn" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <div id="quickPulseSummary" class="bg-slate-50 rounded-2xl p-3.5 text-xs space-y-1.5 border border-slate-100"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="quickBackupNowBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span id="quickBackupNowLbl">نسخ احتياطي فوري</span>
+        </button>
+        <button type="button" id="closeQuickPulseBtn2" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_INCOME_CATEGORIES = ['راتب ثابت', 'عمل حر', 'استثمار وإيجار', 'تحويلات ومكافآت', 'مبلغ مسترد'];
     const DEFAULT_EXPENSE_CATEGORIES = ['سكن وفواتير', 'طعام ومقاهي', 'مواصلات ووقود', 'تسوق ومستلزمات', 'الصدقات والزكاة', 'تحويلات', 'التزامات وأقساط', 'ترفيه وصحة'];
@@ -1170,7 +1201,7 @@
       savedImpulse: loadJson(SAVED_IMPULSE_KEY, 0),
       sinkingFunds: loadJson(SINKING_FUNDS_KEY, []),
       geminiApiKey: loadJson(GEMINI_KEY_STORAGE, ''),
-      geminiModel: loadJson(GEMINI_MODEL_STORAGE, 'gemini-3.5-flash-lite'),
+      geminiModel: loadJson(GEMINI_MODEL_STORAGE, 'gemini-3.5-flash'),
       soundEnabled: loadJson(SOUND_HAPTICS_KEY, true),
       chartMode: 'daily',
       cycleStartDay: loadJson(CYCLE_KEY, 25),
@@ -1251,44 +1282,57 @@
       if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
       return _audioCtx;
     }
+    ['touchstart', 'pointerdown', 'click'].forEach(ev => {
+      document.addEventListener(ev, () => {
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }, { once: true, passive: true });
+    });
+    function _emitTone(ctx, kind) {
+      const now = ctx.currentTime;
+      if (kind === 'pop') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.07);
+        gain.gain.setValueAtTime(0.20, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (kind === 'chime') {
+        [880, 1318.5, 1760].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.28);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + idx * 0.075); osc.stop(now + idx * 0.075 + 0.30);
+        });
+      } else if (kind === 'confirm') {
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.16);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.18);
+        });
+      }
+    }
     function playSound(kind) {
       if (!state.soundEnabled) return;
       try {
         const ctx = getAudioCtx();
         if (!ctx) return;
-        const now = ctx.currentTime;
-        if (kind === 'pop') {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(170, now + 0.055);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(now); osc.stop(now + 0.065);
-        } else if (kind === 'chime') {
-          [880, 1318.5].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-            gain.gain.setValueAtTime(0.09, now + idx * 0.07);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.24);
-          });
-        } else if (kind === 'confirm') {
-          [523.25, 659.25].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
-            gain.gain.setValueAtTime(0.07, now + idx * 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.12);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now + idx * 0.05); osc.stop(now + idx * 0.05 + 0.14);
-          });
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => _emitTone(ctx, kind)).catch(() => {});
+        } else {
+          _emitTone(ctx, kind);
         }
       } catch (e) {}
     }
@@ -2357,7 +2401,8 @@
           ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-full bg-indigo-600 text-white transition'
           : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-full text-slate-500 hover:text-slate-900 transition';
       });
-      if (tabName === 'analytics') render();
+      if (tabName === 'home') { lastAnimatedMonth = null; render(); }
+      else if (tabName === 'analytics') render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2741,7 +2786,7 @@
 
     async function callGeminiAPI(parts, jsonMode = false) {
       const apiKey = (state.geminiApiKey || '').trim();
-      const model = (state.geminiModel || 'gemini-3.5-flash-lite').trim() || 'gemini-2.5-flash';
+      const model = (state.geminiModel || 'gemini-3.5-flash').trim() || 'gemini-3.5-flash';
       if (!apiKey) throw new Error(state.lang === 'en' ? 'Please enter Gemini API Key in Settings first.' : 'يرجى إدخال مفتاح Gemini API في الإعدادات أولاً.');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const body = {
@@ -3151,7 +3196,7 @@ ${rawTextCheck}`;
         savingGoalLbl: 'هدف التوفير الشهري:',
         visionTitle: 'الرؤية المستقبلية للتوفير',
         visionSub: 'كم ستوفر إذا استمررت بنفس الخطة؟',
-        incomeChartTitle: 'من أين أتت المداخيل؟',
+        incomeChartTitle: 'توزيع مصادر الدخل',
         expenseChartTitle: 'أين ذهبت المصاريف؟',
         dailyChartTitle: 'صرفك اليومي',
         txTitle: 'سجل العمليات الشهرية',
@@ -3197,7 +3242,7 @@ ${rawTextCheck}`;
         savingGoalLbl: 'Monthly saving goal:',
         visionTitle: 'Future Savings Vision',
         visionSub: 'Projected savings if you keep this pace',
-        incomeChartTitle: 'Where Income Came From',
+        incomeChartTitle: 'Income Sources Breakdown',
         expenseChartTitle: 'Where Expenses Went',
         dailyChartTitle: 'Daily Spending',
         txTitle: 'Monthly Transactions Log',
@@ -3252,8 +3297,8 @@ ${rawTextCheck}`;
       setTxt('#openNewFundBtn span', isEn ? 'New Fund' : 'حصالة جديدة');
       setTxt('#aiBehaviorBtnLbl', isEn ? 'AI Behavioral Analysis' : 'تحليل سلوكي بالذكاء الاصطناعي');
       setTxt('#shareSummaryBtnLbl', isEn ? 'Share Monthly Card' : 'مشاركة بطاقة ملخص الشهر');
-      setTxt('#geminiSectionTitle', isEn ? 'Artificial Intelligence - Gemini AI' : 'الذكاء الاصطناعي - Gemini AI');
-      setTxt('#geminiSectionSub', isEn ? 'Your key is stored locally on your device only' : 'يُحفظ المفتاح محلياً على جهازك فقط لتشغيل التحليل الذكي والفواتير والصوت');
+      setTxt('#geminiSectionTitle', isEn ? 'Advanced Settings (Developer)' : 'إعدادات متقدمة (للمطور)');
+      setTxt('#geminiSectionSub', isEn ? 'Configure Gemini API Key & Model (stored locally on device)' : 'إعداد مفتاح Gemini API والموديل (محفوظ محلياً على جهازك فقط)');
       setTxt('#geminiModelLbl', isEn ? 'Model Name' : 'اسم الموديل');
       setTxt('#saveGeminiBtn', isEn ? 'Save Settings' : 'حفظ الإعدادات');
       setTxt('#testGeminiBtn', isEn ? 'Test Connection' : 'اختبار الاتصال');
@@ -3271,9 +3316,9 @@ ${rawTextCheck}`;
       setTxt('label[for="savingGoalInput"]', t.savingGoalLbl);
       setTxt('#view-goals section > div:nth-child(2) h2', t.visionTitle);
       setTxt('#view-goals section > div:nth-child(2) p', t.visionSub);
-      setTxt('#view-analytics section:first-child > div:first-child h2', t.incomeChartTitle);
-      setTxt('#view-analytics section:first-child > div:nth-child(2) h2', t.expenseChartTitle);
-      setTxt('#view-analytics section:nth-child(2) h2', t.dailyChartTitle);
+      setTxt('#incomeChartTitle', t.incomeChartTitle);
+      setTxt('#expenseChartTitle', t.expenseChartTitle);
+      setTxt('#dailyChartTitle', t.dailyChartTitle);
       setTxt('#view-transactions h2', t.txTitle);
       setTxt('#view-settings section:first-child h2', t.settingsThemeTitle);
       setTxt('#view-settings section:first-child p', t.settingsThemeSub);
@@ -3308,11 +3353,10 @@ ${rawTextCheck}`;
         enBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
       }
       setTxt('#view-goals section > div:first-child span.rounded-full', isEn ? 'Saving Goal' : 'هدف التوفير');
-      setTxt('#view-analytics section:first-child > div:first-child p', isEn ? 'Monthly income breakdown' : 'توزيع مصادر الدخل خلال الشهر');
-      setTxt('#view-analytics section:first-child > div:first-child span.rounded-full', isEn ? 'Income Sources' : 'مصادر الدخل');
-      setTxt('#view-analytics section:first-child > div:nth-child(2) p', isEn ? 'Monthly expense breakdown' : 'توزيع أوجه الصرف خلال الشهر');
-      setTxt('#view-analytics section:first-child > div:nth-child(2) span.rounded-full', isEn ? 'Expense Destinations' : 'وجهات الصرف');
-      setTxt('#view-analytics section:nth-child(2) span.rounded-full', isEn ? 'Daily Tracking' : 'تتبع يومي');
+      setTxt('#incomeChartSub', isEn ? 'Monthly income breakdown' : 'توزيع مصادر الدخل خلال الشهر');
+      setTxt('#incomeChartBadge', isEn ? 'Income Sources' : 'مصادر الدخل');
+      setTxt('#expenseChartSub', isEn ? 'Monthly expense breakdown' : 'توزيع أوجه الصرف خلال الشهر');
+      setTxt('#expenseChartBadge', isEn ? 'Expense Destinations' : 'وجهات الصرف');
       const vLabels = document.querySelectorAll('#view-goals .grid .grid > div > div:first-child');
       if (vLabels.length >= 4) {
         const arV = ['3 أشهر', '6 أشهر', 'سنة (12 شهر)', 'سنتان (24 شهر)'];
@@ -3935,8 +3979,8 @@ ${rawTextCheck}`;
     const keyInp = document.getElementById('geminiApiKeyInput');
     const modInp = document.getElementById('geminiModelInput');
     if (keyInp) keyInp.value = state.geminiApiKey || '';
-    if (state.geminiModel === 'gemini-2.5-flash') { state.geminiModel = 'gemini-3.5-flash-lite'; saveJson(GEMINI_MODEL_STORAGE, state.geminiModel); }
-    if (modInp) modInp.value = state.geminiModel || 'gemini-3.5-flash-lite';
+    if (state.geminiModel === 'gemini-2.5-flash') { state.geminiModel = 'gemini-3.5-flash'; saveJson(GEMINI_MODEL_STORAGE, state.geminiModel); }
+    if (modInp) modInp.value = state.geminiModel || 'gemini-3.5-flash';
 
     document.getElementById('toggleGeminiKeyBtn').addEventListener('click', () => {
       keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
@@ -3944,7 +3988,7 @@ ${rawTextCheck}`;
 
     document.getElementById('saveGeminiBtn').addEventListener('click', () => {
       state.geminiApiKey = keyInp.value.trim();
-      state.geminiModel = modInp.value.trim() || 'gemini-2.5-flash';
+      state.geminiModel = modInp.value.trim() || 'gemini-3.5-flash';
       saveJson(GEMINI_KEY_STORAGE, state.geminiApiKey);
       saveJson(GEMINI_MODEL_STORAGE, state.geminiModel);
       showToast(state.lang === 'en' ? 'Gemini settings saved locally' : 'تم حفظ إعدادات Gemini محلياً');
@@ -3953,7 +3997,7 @@ ${rawTextCheck}`;
     document.getElementById('testGeminiBtn').addEventListener('click', async () => {
       const statusEl = document.getElementById('geminiTestStatus');
       state.geminiApiKey = keyInp.value.trim();
-      state.geminiModel = modInp.value.trim() || 'gemini-2.5-flash';
+      state.geminiModel = modInp.value.trim() || 'gemini-3.5-flash';
       saveJson(GEMINI_KEY_STORAGE, state.geminiApiKey);
       saveJson(GEMINI_MODEL_STORAGE, state.geminiModel);
       statusEl.className = 'text-xs font-semibold rounded-xl px-3 py-2 bg-slate-100 text-slate-700';
@@ -4148,14 +4192,47 @@ ${transcript}` : transcript;
       showToast(isEn ? 'Use Save Image to store and share manually' : 'استخدم زر حفظ الصورة للمشاركة يدوياً');
     });
 
-    // Splash Screen 1s fadeout
+    // Splash Screen 1.2s fadeout
     setTimeout(() => {
       const sp = document.getElementById('splashScreen');
       if (sp) {
         sp.style.opacity = '0';
         setTimeout(() => { sp.style.display = 'none'; }, 500);
       }
-    }, 1000);
+    }, 1200);
+
+    // Brand Logo Click: Home or Quick Pulse Instant Backup Modal
+    const qpModal = document.getElementById('quickPulseModal');
+    function openQuickPulseModal() {
+      const isEn = state.lang === 'en';
+      const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
+      const inc = monthTx.filter(t => t.type === 'income' && !/مسترد|استرداد/i.test(t.category)).reduce((s, t) => s + Number(t.amount), 0);
+      const exp = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const netVal = inc - exp + (Number(state.carryover) || 0);
+      document.getElementById('quickPulseTitle').textContent = isEn ? 'Quick Pulse & Instant Backup' : 'النبض السريع والنسخ الاحتياطي';
+      document.getElementById('quickPulseSub').textContent = isEn ? 'Instant snapshot & JSON backup' : 'ملخص فوري وحفظ نسخة من بياناتك';
+      document.getElementById('quickBackupNowLbl').textContent = isEn ? 'Backup Now' : 'نسخ احتياطي فوري';
+      document.getElementById('closeQuickPulseBtn2').textContent = isEn ? 'Close' : 'إغلاق';
+      document.getElementById('quickPulseSummary').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">${isEn ? 'Cycle' : 'الدورة'}:</span><strong class="text-slate-900">${state.month}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isEn ? 'Cycle Income' : 'إجمالي الدخل'}:</span><strong class="text-emerald-600">${formatMoney(inc)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isEn ? 'Cycle Expenses' : 'إجمالي الصرف'}:</span><strong class="text-rose-600">${formatMoney(exp)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isEn ? 'Net Remaining' : 'الصافي المتبقي'}:</span><strong class="text-indigo-600">${formatMoney(netVal)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isEn ? 'Saved Records' : 'إجمالي السجلات'}:</span><strong class="text-slate-800">${state.transactions.length}</strong></div>
+      `;
+      qpModal.classList.remove('hidden');
+    }
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      playSound('pop');
+      if (state.activeTab !== 'home') switchTab('home');
+      else openQuickPulseModal();
+    });
+    document.getElementById('closeQuickPulseBtn').addEventListener('click', () => qpModal.classList.add('hidden'));
+    document.getElementById('closeQuickPulseBtn2').addEventListener('click', () => qpModal.classList.add('hidden'));
+    document.getElementById('quickBackupNowBtn').addEventListener('click', () => {
+      document.getElementById('exportBackupBtn').click();
+      qpModal.classList.add('hidden');
+    });
 
     // Sound & Haptics toggle
     function syncSoundBtn() {
