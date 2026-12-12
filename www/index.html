@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.0" />
-  <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
+  <meta name="app-version" content="v3.1" />
+  <meta name="theme-color" content="#12132A" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Malix — إدارة المال بذكاء</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -62,18 +64,79 @@
       background-color: #4f46e5 !important;
       color: #ffffff !important;
     }
+    button:active, .card-press:active {
+      transform: scale(0.97);
+    }
+    button, .card-press {
+      transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .aurora-emerald {
+      box-shadow: 0 0 28px rgba(0, 184, 148, 0.35), 0 10px 25px -5px rgba(0, 184, 148, 0.25);
+      border: 1px solid rgba(0, 184, 148, 0.45);
+    }
+    .aurora-amber {
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.38), 0 10px 25px -5px rgba(245, 158, 11, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.50);
+    }
+    .aurora-coral {
+      box-shadow: 0 0 28px rgba(251, 113, 133, 0.36), 0 10px 25px -5px rgba(251, 113, 133, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+    @keyframes splashGlow {
+      0%, 100% { filter: drop-shadow(0 0 14px rgba(108, 92, 231, 0.6)); }
+      50% { filter: drop-shadow(0 0 26px rgba(0, 184, 148, 0.75)); }
+    }
+    .splash-logo-glow {
+      animation: splashGlow 1.6s ease-in-out infinite;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body class="min-h-screen pb-28">
+  <!-- Splash Screen -->
+  <div id="splashScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 px-6 transition-opacity duration-500" style="background:#0f1021;">
+    <svg class="w-24 h-24 splash-logo-glow" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="malixGradSplash" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6C5CE7"/>
+          <stop offset="100%" stop-color="#00B894"/>
+        </linearGradient>
+      </defs>
+      <rect width="120" height="120" rx="28" fill="#12132A"/>
+      <path d="M60 16L96 30V58C96 81 79 98 60 105C41 98 24 81 24 58V30L60 16Z" stroke="url(#malixGradSplash)" stroke-width="5" fill="rgba(108,92,231,0.12)"/>
+      <rect x="37" y="45" width="46" height="32" rx="7" stroke="url(#malixGradSplash)" stroke-width="4" fill="#12132A"/>
+      <path d="M43 67L54 57L63 63L77 49" stroke="#00B894" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M84 26L86.5 32.5L93 35L86.5 37.5L84 44L81.5 37.5L75 35L81.5 32.5L84 26Z" fill="#00B894"/>
+    </svg>
+    <div class="text-center space-y-1">
+      <div class="text-3xl font-extrabold tracking-tight text-white">Malix</div>
+      <p id="splashTagline" class="text-xs font-semibold text-emerald-300/90">تحكّم بذكاء.. ادّخر بثقة</p>
+    </div>
+  </div>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas" class="hidden fixed inset-0 z-[90] pointer-events-none"></canvas>
   <!-- Compact Single-Row Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-          <i data-lucide="wallet" class="w-4 h-4"></i>
+        <svg class="w-8 h-8 shrink-0 rounded-xl shadow-xs" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="malixGradHdr" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6C5CE7"/>
+              <stop offset="100%" stop-color="#00B894"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="#12132A"/>
+          <path d="M60 16L96 30V58C96 81 79 98 60 105C41 98 24 81 24 58V30L60 16Z" stroke="url(#malixGradHdr)" stroke-width="6" fill="rgba(108,92,231,0.14)"/>
+          <rect x="37" y="45" width="46" height="32" rx="7" stroke="url(#malixGradHdr)" stroke-width="4.5" fill="#12132A"/>
+          <path d="M43 67L54 57L63 63L77 49" stroke="#00B894" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M84 26L86.5 32.5L93 35L86.5 37.5L84 44L81.5 37.5L75 35L81.5 32.5L84 26Z" fill="#00B894"/>
+        </svg>
+        <div class="min-w-0 leading-tight">
+          <h1 class="text-base font-extrabold text-slate-900 truncate">Malix</h1>
+          <span id="appSubtitle" class="block text-[10px] font-semibold text-slate-400 truncate">ماليكس</span>
         </div>
-        <h1 class="text-base font-extrabold text-slate-900 truncate">مساري المالي</h1>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
@@ -110,7 +173,7 @@
     <!-- VIEW 1: الرئيسية -->
     <div id="view-home" class="space-y-4">
     <!-- Unified Hero Summary Card (Tadbir-style) -->
-    <section class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-4">
+    <section id="heroCard" class="card-press bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-4 aurora-emerald">
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="text-xs font-semibold text-emerald-200">المتبقي حتى الراتب</span>
@@ -310,7 +373,10 @@
           <span id="shareSummaryBtnLbl">مشاركة بطاقة ملخص الشهر</span>
         </button>
       </div>
-      <div id="aiBehaviorBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+      <div id="aiBehaviorBox" class="hidden relative rounded-xl p-4 text-xs text-slate-100 leading-relaxed border border-indigo-400/30 shadow-md" style="background:#1e1e38;">
+        <button type="button" id="closeAiBehaviorBtn" aria-label="إغلاق" class="absolute top-2.5 left-2.5 rtl:left-2.5 ltr:right-2.5 ltr:left-auto w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xs font-bold transition">✕</button>
+        <div id="aiBehaviorContent" class="pt-1 space-y-1.5"></div>
+      </div>
     </section>
 
     <!-- Core Two-Way Breakdown: Where Income Came From vs Where Expenses Went -->
@@ -353,10 +419,15 @@
           <h2 class="text-base font-extrabold text-slate-900">صرفك اليومي</h2>
           <p id="dailyStatsText" class="text-xs text-slate-500">المتوسط اليومي وأعلى يوم صرف خلال الدورة</p>
         </div>
-        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">تتبع يومي</span>
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 text-xs font-bold">
+          <button type="button" id="chartModeDailyBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition">يومي</button>
+          <button type="button" id="chartModeWeeklyBtn" class="px-2.5 py-1 rounded-lg text-slate-600 transition">أسبوعي</button>
+        </div>
       </div>
-      <div class="relative h-48">
-        <canvas id="dailyChart"></canvas>
+      <div id="dailyChartScroll" class="overflow-x-auto pb-1">
+        <div id="dailyChartInner" class="relative h-48" style="min-width:100%;">
+          <canvas id="dailyChart"></canvas>
+        </div>
       </div>
     </section>
 
@@ -395,7 +466,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v3.0</span>
+          <span id="appVersionBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Malix v3.1</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -404,6 +475,11 @@
             <button type="button" id="themeLightBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">فاتح</button>
             <button type="button" id="themeDarkBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">داكن</button>
           </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
+          <span id="lblSoundHaptics" class="text-xs font-bold text-slate-700">المؤثرات الصوتية والاهتزاز</span>
+          <button type="button" id="soundToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">مفعّل</button>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -1054,6 +1130,7 @@
     const SINKING_FUNDS_KEY = 'masari_sinking_funds_v1';
     const GEMINI_KEY_STORAGE = 'masari_gemini_api_key_v1';
     const GEMINI_MODEL_STORAGE = 'masari_gemini_model_v1';
+    const SOUND_HAPTICS_KEY = 'malix_sound_haptics_v1';
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
     let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
     // إزالة أي تكرار بين الفئات المخصصة والفئات الفرعية
@@ -1094,6 +1171,8 @@
       sinkingFunds: loadJson(SINKING_FUNDS_KEY, []),
       geminiApiKey: loadJson(GEMINI_KEY_STORAGE, ''),
       geminiModel: loadJson(GEMINI_MODEL_STORAGE, 'gemini-3.5-flash-lite'),
+      soundEnabled: loadJson(SOUND_HAPTICS_KEY, true),
+      chartMode: 'daily',
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -1161,6 +1240,116 @@
       });
       return `${formatted} ${dispCurrency()}`;
     }
+
+    // Web Audio API Sound Engine & Haptics
+    let _audioCtx = null;
+    function getAudioCtx() {
+      if (!_audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) _audioCtx = new AC();
+      }
+      if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
+      return _audioCtx;
+    }
+    function playSound(kind) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (kind === 'pop') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.055);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.065);
+        } else if (kind === 'chime') {
+          [880, 1318.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.24);
+          });
+        } else if (kind === 'confirm') {
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+            gain.gain.setValueAtTime(0.07, now + idx * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.12);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + idx * 0.05); osc.stop(now + idx * 0.05 + 0.14);
+          });
+        }
+      } catch (e) {}
+    }
+    function triggerHaptic(ms = 18) {
+      if (state.soundEnabled && navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      const colors = ['#6C5CE7', '#00B894', '#FDCB6E', '#FF7675', '#74B9FF'];
+      const pieces = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        c: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 95) requestAnimationFrame(tick);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    let lastAnimatedMonth = null;
+    function animateValue(el, targetVal, duration = 500) {
+      if (!el) return;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = formatMoney(targetVal * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = formatMoney(targetVal);
+      }
+      requestAnimationFrame(step);
+    }
+
+    let isRescheduleAurora = false;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1380,7 +1569,13 @@
       const fixedSalary = incomes.filter(t => t.category === 'راتب ثابت').reduce((s, t) => s + Number(t.amount), 0);
       const otherIncome = totalIncome - fixedSalary;
 
-      document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
+      const shouldAnimateCount = lastAnimatedMonth !== state.month;
+      if (shouldAnimateCount) {
+        lastAnimatedMonth = state.month;
+        animateValue(document.getElementById('kpiIncome'), totalIncome);
+      } else {
+        document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
+      }
       document.getElementById('kpiIncomeCount').textContent = isEn ? `${incomes.length} income entries` : `${incomes.length} عمليات دخل`;
       const splitEl = document.getElementById('kpiIncomeSplit');
       if (totalIncome > 0) {
@@ -1391,7 +1586,8 @@
       } else {
         splitEl.classList.add('hidden');
       }
-      document.getElementById('kpiExpense').textContent = formatMoney(totalExpense);
+      if (shouldAnimateCount) animateValue(document.getElementById('kpiExpense'), totalExpense);
+      else document.getElementById('kpiExpense').textContent = formatMoney(totalExpense);
       document.getElementById('kpiExpenseCount').textContent = isEn ? `${expenses.length} expenses` : `${expenses.length} عمليات صرف`;
 
       // Previous cycle comparison
@@ -1418,7 +1614,8 @@
       }
 
       const kpiNet = document.getElementById('kpiNet');
-      kpiNet.textContent = formatMoney(net);
+      if (shouldAnimateCount) animateValue(kpiNet, net);
+      else kpiNet.textContent = formatMoney(net);
       kpiNet.className = `text-3xl font-extrabold mt-0.5 ${net >= 0 ? 'text-white' : 'text-rose-300'}`;
       document.getElementById('kpiSavingsRate').textContent = totalIncome > 0
         ? (net >= 0 ? (isEn ? `Savings rate: ${savingsRate}%` : `نسبة الادخار: ${savingsRate}%`) : (isEn ? `Deficit: ${Math.abs(savingsRate)}%` : `عجز بنسبة ${Math.abs(savingsRate)}%`))
@@ -1523,17 +1720,41 @@
         ? (isEn ? `Peak day: ${maxDay[0]} (${formatMoney(maxDay[1])}) • Daily avg: ${formatMoney(avgDailySpend)}` : `أكبر يوم: ${maxDay[0]} (${formatMoney(maxDay[1])}) • المتوسط اليومي: ${formatMoney(avgDailySpend)}`)
         : (isEn ? 'No expenses recorded for this cycle yet' : 'لا توجد مصاريف مسجلة لهذه الدورة بعد');
 
+      let chartLabels = [];
+      let chartData = [];
+      if (state.chartMode === 'weekly') {
+        const weekBuckets = [0, 0, 0, 0];
+        expenses.forEach(t => {
+          const td = new Date(t.date + 'T00:00:00');
+          const dayIdx = Math.max(0, Math.floor((td - cycleStart) / msDay));
+          const wIdx = Math.min(3, Math.floor(dayIdx / 7));
+          weekBuckets[wIdx] += Number(t.amount);
+        });
+        chartLabels = isEn ? ['Week 1', 'Week 2', 'Week 3', 'Week 4'] : ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'];
+        chartData = weekBuckets;
+      } else {
+        chartLabels = dailyEntries.length ? dailyEntries.map(e => e[0].slice(5)) : [isEn ? 'No data' : 'لا بيانات'];
+        chartData = dailyEntries.length ? dailyEntries.map(e => e[1]) : [0];
+      }
+
+      const innerWrap = document.getElementById('dailyChartInner');
+      const scrollWrap = document.getElementById('dailyChartScroll');
+      if (innerWrap) {
+        const minW = state.chartMode === 'daily' ? Math.max(320, chartLabels.length * 42) : 320;
+        innerWrap.style.minWidth = `${minW}px`;
+      }
+
       const dCtx = document.getElementById('dailyChart').getContext('2d');
       if (dailyChartInst) dailyChartInst.destroy();
       dailyChartInst = new Chart(dCtx, {
         type: 'bar',
         data: {
-          labels: dailyEntries.length ? dailyEntries.map(e => e[0].slice(5)) : ['لا بيانات'],
+          labels: chartLabels,
           datasets: [{
-            data: dailyEntries.length ? dailyEntries.map(e => e[1]) : [0],
-            backgroundColor: dailyEntries.length ? '#10b981' : '#e2e8f0',
+            data: chartData,
+            backgroundColor: (state.chartMode === 'weekly' || dailyEntries.length) ? '#00B894' : '#e2e8f0',
             borderRadius: 6,
-            maxBarThickness: 28
+            maxBarThickness: state.chartMode === 'weekly' ? 46 : 28
           }]
         },
         options: {
@@ -1542,7 +1763,7 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              enabled: dailyEntries.length > 0,
+              enabled: state.chartMode === 'weekly' || dailyEntries.length > 0,
               callbacks: { label: (c) => ` ${formatMoney(c.parsed.y)}` }
             }
           },
@@ -1552,6 +1773,9 @@
           }
         }
       });
+      if (scrollWrap && state.chartMode === 'daily') {
+        setTimeout(() => { scrollWrap.scrollLeft = scrollWrap.scrollWidth; }, 50);
+      }
 
       let monthlyRate = goal;
       let cycleCount = 1;
@@ -1650,6 +1874,7 @@
           wBar.className = 'h-full bg-rose-600 rounded-full transition-all';
           wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700';
           wBadge.textContent = isEn ? `Limit Exceeded (${wPct}%)` : `تجاوزت الحد (${wPct}%)`;
+          triggerHaptic(30);
         } else if (wPct >= 80) {
           wBar.className = 'h-full bg-amber-500 rounded-full transition-all';
           wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800';
@@ -1668,6 +1893,19 @@
         wBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
         wBadge.textContent = isEn ? 'Unset' : 'غير محدد';
         wRem.textContent = isEn ? 'Set a weekly limit to enable alerts.' : 'أدخل سقف الصرف الأسبوعي لتفعيل التنبيهات.';
+      }
+
+      const heroCard = document.getElementById('heroCard');
+      if (heroCard) {
+        heroCard.classList.remove('aurora-emerald', 'aurora-amber', 'aurora-coral');
+        const wRatio = wLimit > 0 ? (weeklySpent / wLimit) : 0;
+        if (isRescheduleAurora) {
+          heroCard.classList.add('aurora-coral');
+        } else if (wRatio >= 0.8 || (goal > 0 && safeLeft < 0)) {
+          heroCard.classList.add('aurora-amber');
+        } else {
+          heroCard.classList.add('aurora-emerald');
+        }
       }
 
       const incomeEntries = groupByCategory(incomes);
@@ -1872,6 +2110,8 @@
     // Event Listeners
     document.getElementById('monthSelect').addEventListener('change', (e) => {
       state.month = e.target.value;
+      const aiBox = document.getElementById('aiBehaviorBox');
+      if (aiBox) aiBox.classList.add('hidden');
       render();
     });
 
@@ -2104,7 +2344,10 @@
     });
 
         function switchTab(tabName) {
+      if (state.activeTab !== tabName) playSound('pop');
       state.activeTab = tabName;
+      const aiBox = document.getElementById('aiBehaviorBox');
+      if (aiBox && tabName !== 'analytics') aiBox.classList.add('hidden');
       ['home', 'transactions', 'analytics', 'goals', 'settings'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
       });
@@ -2169,6 +2412,7 @@
 
     let editingTxId = null;
     document.getElementById('smartRescheduleBtn').addEventListener('click', () => {
+      isRescheduleAurora = true;
       state.savingGoal = 0;
       saveJson(SAVING_GOAL_KEY, 0);
       render();
@@ -2192,6 +2436,8 @@
         tx.refundResolved = true;
         saveTransactions();
         render();
+        playSound('chime');
+        launchConfetti();
         showToast(state.lang === 'en' ? 'Marked as refunded & balance restored' : 'تم الاسترداد وإلغاء الخصم المؤقت من الرصيد');
         return;
       }
@@ -2368,6 +2614,7 @@
     document.getElementById('txCurrencySelect').addEventListener('change', updateTxCurrencyPreview);
 
     document.getElementById('openAddBtn').addEventListener('click', () => {
+      triggerHaptic(18);
       editingTxId = null;
       document.getElementById('addForm').reset();
       document.getElementById('txCurrencySelect').value = 'OMR';
@@ -2467,7 +2714,8 @@
       e.target.reset();
       addModal.classList.add('hidden');
       render();
-      showToast('تمت إضافة العملية بنجاح');
+      playSound(state.formType === 'income' ? 'chime' : 'confirm');
+      showToast(state.lang === 'en' ? 'Transaction saved' : 'تمت إضافة العملية بنجاح');
     });
 
     // SMS Parser Modal
@@ -2649,6 +2897,7 @@ Return ONLY a JSON array of objects, each with:
       if (savedCnt > 0) {
         saveTransactions();
         render();
+        playSound('confirm');
         showToast(state.lang === 'en' ? `Saved ${savedCnt} transaction(s)` : `تم حفظ ${savedCnt} عملية بنجاح`);
       }
       pendingReviewItems = [];
@@ -2880,7 +3129,7 @@ ${rawTextCheck}`;
 
     const I18N = {
       ar: {
-        appTitle: 'مساري المالي',
+        appTitle: 'Malix',
         smsBtn: 'رسالة بنك',
         addBtn: 'إضافة',
         navHome: 'الرئيسية',
@@ -2926,7 +3175,7 @@ ${rawTextCheck}`;
         clearBtn: 'مسح الكل'
       },
       en: {
-        appTitle: 'Masari Finance',
+        appTitle: 'Malix',
         smsBtn: 'Bank SMS',
         addBtn: 'Add',
         navHome: 'Home',
@@ -3095,6 +3344,12 @@ ${rawTextCheck}`;
       document.querySelectorAll('#visionBasisSelect option').forEach(opt => {
         opt.textContent = state.lang === 'en' ? visEn[opt.value] : visAr[opt.value];
       });
+      const subEl = document.getElementById('appSubtitle');
+      if (subEl) subEl.classList.toggle('hidden', isEn);
+      const spTag = document.getElementById('splashTagline');
+      if (spTag) spTag.textContent = isEn ? 'Smart Control.. Confident Saving' : 'تحكّم بذكاء.. ادّخر بثقة';
+      if (typeof syncSoundBtn === 'function') syncSoundBtn();
+      if (typeof syncChartModeBtns === 'function') syncChartModeBtns();
       saveJson(LANG_KEY, state.lang);
       render();
     }
@@ -3666,6 +3921,10 @@ ${rawTextCheck}`;
       }
       saveJson(SINKING_FUNDS_KEY, state.sinkingFunds);
       fundActionModal.classList.add('hidden');
+      if (activeFundMode === 'deposit') {
+        playSound('chime');
+        if (Number(fund.saved) >= Number(fund.target)) launchConfetti();
+      }
       render();
       showToast(state.lang === 'en'
         ? (activeFundMode === 'deposit' ? 'Deposited to fund' : 'Withdrawn from fund')
@@ -3750,13 +4009,14 @@ ${transcript}` : transcript;
     // AI Behavioral Analysis in Analytics
     document.getElementById('aiBehaviorBtn').addEventListener('click', async () => {
       const box = document.getElementById('aiBehaviorBox');
+      const contentEl = document.getElementById('aiBehaviorContent');
       const isEn = state.lang === 'en';
       if (!(state.geminiApiKey || '').trim()) {
-        box.textContent = isEn ? 'Please add your Gemini API Key in Settings first.' : 'يرجى إضافة مفتاح Gemini API في صفحة الإعدادات أولاً.';
+        contentEl.textContent = isEn ? 'Please add your Gemini API Key in Settings first.' : 'يرجى إضافة مفتاح Gemini API في صفحة الإعدادات أولاً.';
         box.classList.remove('hidden');
         return;
       }
-      box.textContent = isEn ? 'Analyzing your spending behavior...' : 'جاري تحليل سلوكك المالي...';
+      contentEl.textContent = isEn ? 'Analyzing your spending behavior...' : 'جاري تحليل سلوكك المالي...';
       box.classList.remove('hidden');
       try {
         const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
@@ -3776,9 +4036,13 @@ ${transcript}` : transcript;
           ? `As a personal finance behavioral advisor, analyze these anonymized monthly ratios (no personal data): Savings rate: ${savingsPct}%. Category shares: ${catSummary || 'No expenses'}. Give a concise practical diagnosis (2 sentences) and 2 specific actionable steps to cut waste.`
           : `بصفتك مستشاراً سلوكياً مالياً، حلل هذه النسب الشهرية المجهولة (بدون بيانات شخصية): نسبة الادخار ${savingsPct}%. توزيع المصاريف: ${catSummary || 'لا توجد مصاريف'}. قدّم تشخيصاً عملياً موجزاً (جملتين) وخطوتين محددتين لتقليل الهدر.`;
         const advice = await callGeminiAPI([{ text: prompt }], false);
-        box.textContent = advice.trim();
+        const escaped = advice.trim()
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="text-emerald-300 font-extrabold">$1</strong>')
+          .replace(/\n/g, '<br>');
+        contentEl.innerHTML = escaped;
       } catch (err) {
-        box.textContent = (isEn ? 'Analysis error: ' : 'تعذر التحليل: ') + err.message;
+        contentEl.textContent = (isEn ? 'Analysis error: ' : 'تعذر التحليل: ') + err.message;
       }
     });
 
@@ -3808,7 +4072,7 @@ ${transcript}` : transcript;
       ctx.fillStyle = '#a7f3d0';
       ctx.font = 'bold 42px Cairo, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(isEn ? 'MASARI FINANCE SUMMARY' : 'ملخص مساري المالي', 540, 110);
+      ctx.fillText(isEn ? 'MALIX FINANCE SUMMARY' : 'ملخص Malix المالي', 540, 110);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 54px Cairo, sans-serif';
@@ -3853,7 +4117,7 @@ ${transcript}` : transcript;
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = 'bold 26px Cairo, sans-serif';
-      ctx.fillText('Masari Finance v3.0', 540, 1290);
+      ctx.fillText('Malix v3.1', 540, 1290);
 
       const dataUrl = canvas.toDataURL('image/png');
       document.getElementById('shareCardPreviewImg').src = dataUrl;
@@ -3872,10 +4136,10 @@ ${transcript}` : transcript;
         try {
           const file = new File([latestShareBlob], `masari-${state.month}.png`, { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: isEn ? 'Masari Monthly Summary' : 'ملخص مساري المالي' });
+            await navigator.share({ files: [file], title: isEn ? 'Malix Monthly Summary' : 'ملخص Malix المالي' });
             return;
           }
-          await navigator.share({ title: isEn ? 'Masari Monthly Summary' : 'ملخص مساري المالي', text: `Masari Finance (${state.month})` });
+          await navigator.share({ title: isEn ? 'Malix Monthly Summary' : 'ملخص Malix المالي', text: `Malix (${state.month})` });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -3884,7 +4148,77 @@ ${transcript}` : transcript;
       showToast(isEn ? 'Use Save Image to store and share manually' : 'استخدم زر حفظ الصورة للمشاركة يدوياً');
     });
 
+    // Splash Screen 1s fadeout
+    setTimeout(() => {
+      const sp = document.getElementById('splashScreen');
+      if (sp) {
+        sp.style.opacity = '0';
+        setTimeout(() => { sp.style.display = 'none'; }, 500);
+      }
+    }, 1000);
+
+    // Sound & Haptics toggle
+    function syncSoundBtn() {
+      const btn = document.getElementById('soundToggleBtn');
+      const lbl = document.getElementById('lblSoundHaptics');
+      const isEn = state.lang === 'en';
+      if (lbl) lbl.textContent = isEn ? 'Sound & Haptic Feedback' : 'المؤثرات الصوتية والاهتزاز';
+      if (btn) {
+        btn.textContent = state.soundEnabled ? (isEn ? 'Enabled' : 'مفعّل') : (isEn ? 'Muted' : 'مكتوم');
+        btn.className = state.soundEnabled
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 transition';
+      }
+    }
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveJson(SOUND_HAPTICS_KEY, state.soundEnabled);
+      syncSoundBtn();
+      if (state.soundEnabled) playSound('pop');
+    });
+
+    // AI Behavioral Box Close Button
+    document.getElementById('closeAiBehaviorBtn').addEventListener('click', () => {
+      document.getElementById('aiBehaviorBox').classList.add('hidden');
+    });
+
+    // Daily / Weekly Chart Toggle
+    function syncChartModeBtns() {
+      const dBtn = document.getElementById('chartModeDailyBtn');
+      const wBtn = document.getElementById('chartModeWeeklyBtn');
+      const isEn = state.lang === 'en';
+      if (dBtn) {
+        dBtn.textContent = isEn ? 'Daily' : 'يومي';
+        dBtn.className = state.chartMode === 'daily' ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-600 transition';
+      }
+      if (wBtn) {
+        wBtn.textContent = isEn ? 'Weekly' : 'أسبوعي';
+        wBtn.className = state.chartMode === 'weekly' ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-600 transition';
+      }
+    }
+    document.getElementById('chartModeDailyBtn').addEventListener('click', () => {
+      state.chartMode = 'daily';
+      syncChartModeBtns();
+      render();
+    });
+    document.getElementById('chartModeWeeklyBtn').addEventListener('click', () => {
+      state.chartMode = 'weekly';
+      syncChartModeBtns();
+      render();
+    });
+
+    // Reset Aurora Coral if user sets a positive saving goal
+    document.getElementById('savingGoalInput').addEventListener('input', (e) => {
+      if (parseFloat(e.target.value) > 0) isRescheduleAurora = false;
+    });
+
     applyLanguage(state.lang);
+    const subEl = document.getElementById('appSubtitle');
+    if (subEl) subEl.classList.toggle('hidden', state.lang === 'en');
+    const spTag = document.getElementById('splashTagline');
+    if (spTag) spTag.textContent = state.lang === 'en' ? 'Smart Control.. Confident Saving' : 'تحكّم بذكاء.. ادّخر بثقة';
+    syncSoundBtn();
+    syncChartModeBtns();
     render();
   </script>
 </body>

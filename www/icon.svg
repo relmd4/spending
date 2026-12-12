@@ -1,0 +1,13 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="malixGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6C5CE7"/>
+      <stop offset="100%" stop-color="#00B894"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="#12132A"/>
+  <path d="M60 16L96 30V58C96 81 79 98 60 105C41 98 24 81 24 58V30L60 16Z" stroke="url(#malixGrad)" stroke-width="5" fill="rgba(108,92,231,0.14)"/>
+  <rect x="37" y="45" width="46" height="32" rx="7" stroke="url(#malixGrad)" stroke-width="4.5" fill="#12132A"/>
+  <path d="M43 67L54 57L63 63L77 49" stroke="#00B894" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M84 26L86.5 32.5L93 35L86.5 37.5L84 44L81.5 37.5L75 35L81.5 32.5L84 26Z" fill="#00B894"/>
+</svg>
