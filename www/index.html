@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.7" />
+  <meta name="app-version" content="v2.8" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -91,6 +91,10 @@
           <span class="hidden sm:inline">رسالة بنك</span>
         </button>
 
+        <button id="openAdvisorBtn" type="button" title="هل أشتريه؟" aria-label="هل أشتريه؟" class="inline-flex items-center justify-center bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold p-1.5 rounded-lg transition">
+          <i data-lucide="scale" class="w-4 h-4"></i>
+        </button>
+
         <button id="openAddBtn" type="button" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-xs transition">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>إضافة</span>
@@ -139,6 +143,11 @@
           <i data-lucide="pencil" class="w-3 h-3"></i>
         </button>
       </div>
+
+      <div id="smartGoalAlert" class="hidden bg-amber-400/15 border border-amber-300/30 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="smartGoalAlertText" class="text-amber-100 font-semibold leading-relaxed"></span>
+        <button type="button" id="smartRescheduleBtn" class="shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-3 py-1.5 rounded-xl text-[11px] transition"></button>
+      </div>
     </section>
 
     <!-- Compact Monthly Goal Quick Summary on Home -->
@@ -175,6 +184,7 @@
         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
           <div id="weeklyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div>
         </div>
+        <p id="weeklyNetHint" class="hidden text-[11px] font-semibold text-emerald-700"></p>
       </div>
 
       <div class="pt-1 flex items-center justify-between text-xs">
@@ -328,6 +338,7 @@
         </div>
       </div>
 
+      <div id="pendingReceivablesBanner" class="hidden mb-3"></div>
       <div id="transactionsList" class="divide-y divide-slate-100"></div>
     </section>
     </div>
@@ -339,7 +350,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.7</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.8</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -499,6 +510,53 @@
     </div>
   </nav>
 
+  <!-- Modal: Should I Buy It? Advisor -->
+  <div id="advisorModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+          </div>
+          <h3 id="advisorTitle" class="text-base font-extrabold text-slate-900">هل أشتريه؟ — المستشار اللحظي</h3>
+        </div>
+        <button type="button" id="closeAdvisorBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+        <span id="advisorSavedLabel" class="font-bold text-emerald-800">أموال أنقذتها من التبذير:</span>
+        <span id="advisorSavedTotal" class="font-extrabold text-emerald-700">0</span>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="advisorItemName" id="advisorItemNameLbl" class="block text-xs font-bold text-slate-700 mb-1">اسم الغرض</label>
+          <input id="advisorItemName" type="text" placeholder="مثال: سماعة، عطر، جهاز..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="advisorItemPrice" id="advisorItemPriceLbl" class="block text-xs font-bold text-slate-700 mb-1">السعر</label>
+          <input id="advisorItemPrice" type="number" step="0.001" min="0.001" placeholder="مثال: 15.000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div id="advisorResultBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs">
+        <p id="advisorDaysText" class="font-bold text-slate-700"></p>
+        <p id="advisorGoalPctText" class="font-bold text-indigo-700"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="advisorSkipBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          تراجعت عنه
+        </button>
+        <button type="button" id="advisorBuyBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          سأشتريه الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Add Transaction -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
@@ -545,6 +603,10 @@
               <button type="button" id="saveNewCatBtn" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">إضافة</button>
             </div>
           </div>
+          <label id="pendingRefundWrap" class="hidden mt-2 flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 cursor-pointer">
+            <input id="txPendingRefund" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+            <span id="txPendingRefundLbl" class="text-xs font-bold text-amber-900">بانتظار الاسترداد - مبلغ لي بالخارج</span>
+          </label>
         </div>
 
         <div>
@@ -812,6 +874,7 @@
 
     const BANK_BAL_DATE_KEY = 'masari_bank_bal_date_v1';
     const CARRYOVER_KEY = 'masari_carryover_v1';
+    const SAVED_IMPULSE_KEY = 'masari_saved_impulse_v1';
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
     let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
     // إزالة أي تكرار بين الفئات المخصصة والفئات الفرعية
@@ -848,6 +911,7 @@
       bankBalance: loadJson(BANK_BALANCE_KEY, null),
       bankBalanceDate: loadJson(BANK_BAL_DATE_KEY, ''),
       carryover: loadJson(CARRYOVER_KEY, 0),
+      savedImpulse: loadJson(SAVED_IMPULSE_KEY, 0),
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -902,7 +966,7 @@
       'ترفيه وصحة': 'Health & Leisure',
       'بين حساباتي': 'Between Accounts',
       'رصيد مرحّل / استرداد': 'Carryover / Refund',
-      'تمويل مستلم': 'Loan Received'
+      'تمويل مستلم': 'Loan Received', 'استرداد': 'Refund / Received'
     };
     function trCat(c) {
       return state.lang === 'en' ? (CAT_EN[c] || c) : c;
@@ -1195,6 +1259,20 @@
       document.getElementById('daysLeftBadge').textContent = isEn ? `${daysLeft} days to salary` : `متبقي ${daysLeft} يوماً على الراتب`;
       document.getElementById('kpiDailyAllow').textContent = isEn ? `Safe to spend today: ${formatMoney(dailyAllow)}` : `تقدر تصرف اليوم: ${formatMoney(dailyAllow)}`;
 
+      const smartAlertEl = document.getElementById('smartGoalAlert');
+      if (smartAlertEl) {
+        if (goal > 0 && net < goal && net > 0) {
+          const suggestedDaily = net / daysLeft;
+          document.getElementById('smartGoalAlertText').textContent = isEn
+            ? `Remaining (${formatMoney(net)}) is below your saving goal. Reschedule goal to spend ${formatMoney(suggestedDaily)}/day.`
+            : `المتبقي (${formatMoney(net)}) أقل من هدف التوفير؛ أعد جدولة الهدف لتوزيعه على ${daysLeft} يوماً (${formatMoney(suggestedDaily)}/يوم).`;
+          document.getElementById('smartRescheduleBtn').textContent = isEn ? 'Reschedule Goal' : 'إعادة جدولة الهدف';
+          smartAlertEl.classList.remove('hidden');
+        } else {
+          smartAlertEl.classList.add('hidden');
+        }
+      }
+
       const safeEl = document.getElementById('safeToSpendText');
       if (goal > 0) {
         safeEl.textContent = safeLeft >= 0
@@ -1306,7 +1384,7 @@
         })
         .reduce((sum, t) => sum + Number(t.amount), 0);
       const weeklyRefunds = state.transactions
-        .filter(t => t.type === 'income' && t.category !== 'راتب ثابت' && t.date)
+        .filter(t => t.type === 'income' && t.category !== 'راتب ثابت' && t.category !== 'الراتب الأساسي' && t.date)
         .filter(t => {
           const td = new Date(t.date + 'T00:00:00');
           return td >= weekStart && td <= weekEnd;
@@ -1319,6 +1397,18 @@
       if (document.activeElement !== wInp) wInp.value = wLimit || '';
       document.getElementById('weeklyCurrency').textContent = dispCurrency();
       document.getElementById('weeklySpentText').textContent = isEn ? `This week (Sat–Fri): ${formatMoney(weeklySpent)}` : `صرف هذا الأسبوع (السبت – الجمعة): ${formatMoney(weeklySpent)}`;
+
+      const weeklyNetHint = document.getElementById('weeklyNetHint');
+      if (weeklyNetHint) {
+        if (weeklyRefunds > 0) {
+          weeklyNetHint.textContent = isEn
+            ? `Net spending after deducting weekly income (${formatMoney(weeklyRefunds)})`
+            : `صافي الصرف بعد خصم مداخيل الأسبوع (${formatMoney(weeklyRefunds)})`;
+          weeklyNetHint.classList.remove('hidden');
+        } else {
+          weeklyNetHint.classList.add('hidden');
+        }
+      }
 
       const wBar = document.getElementById('weeklyProgressBar');
       const wBadge = document.getElementById('weeklyAlertBadge');
@@ -1365,12 +1455,38 @@
       renderBreakdownList('incomeBreakdownList', incomeEntries, totalIncome, INCOME_COLORS, 'لا توجد مداخيل مسجلة لهذا الشهر');
       renderBreakdownList('expenseBreakdownList', expenseEntries, totalExpense, EXPENSE_COLORS, 'لا توجد مصاريف مسجلة لهذا الشهر', true, expenses);
 
+      // Pending receivables banner ("مبالغ معلقة لك بالخارج")
+      const pendingItems = state.transactions
+        .filter(t => t.type === 'excluded' && t.pendingRefund)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      const pendingBanner = document.getElementById('pendingReceivablesBanner');
+      if (pendingBanner) {
+        if (pendingItems.length > 0) {
+          const pendingTotal = pendingItems.reduce((s, t) => s + Number(t.amount), 0);
+          pendingBanner.innerHTML = `
+            <button type="button" id="togglePendingBtn" class="w-full flex items-center justify-between gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs font-bold transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span>${isEn ? `Pending receivables: ${formatMoney(pendingTotal)} (${pendingItems.length})` : `مبالغ معلقة لك بالخارج: ${formatMoney(pendingTotal)} (${pendingItems.length})`}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-200/70 text-amber-950 text-[11px]">${showPendingOnly ? (isEn ? 'Show All' : 'عرض الكل') : (isEn ? 'View' : 'عرض')}</span>
+            </button>
+          `;
+          pendingBanner.classList.remove('hidden');
+        } else {
+          showPendingOnly = false;
+          pendingBanner.classList.add('hidden');
+        }
+      }
+
       // Filter list
       const q = state.search.trim().toLowerCase();
-      const filtered = monthTx
-        .filter(t => state.filter === 'all' || t.type === state.filter)
-        .filter(t => !q || t.note.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
-        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      const filtered = showPendingOnly
+        ? pendingItems
+        : monthTx
+            .filter(t => state.filter === 'all' || t.type === state.filter)
+            .filter(t => !q || t.note.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+            .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
       const listEl = document.getElementById('transactionsList');
       if (!filtered.length) {
@@ -1398,6 +1514,7 @@
                       <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
                     </button>
                     ${isExcl ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Excluded' : 'لا ينحسب'}</span>` : ''}
+                    ${t.pendingRefund ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Pending' : 'بانتظار الاسترداد'}</span><button type="button" data-resolve-pending="${t.id}" class="text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded transition">${state.lang === 'en' ? 'Received' : 'تم الاستلام'}</button>` : ''}
                     <span class="whitespace-nowrap">${t.date}</span>
                   </div>
                 </div>
@@ -1454,6 +1571,20 @@
       expBtn.className = state.formType === 'expense' ? 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
       incBtn.className = state.formType === 'income' ? 'py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
       excBtn.className = state.formType === 'excluded' ? 'py-2 rounded-lg text-xs font-bold bg-slate-700 text-white transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+      updatePendingRefundVisibility();
+    }
+
+    let showPendingOnly = false;
+    function updatePendingRefundVisibility() {
+      const wrap = document.getElementById('pendingRefundWrap');
+      const chk = document.getElementById('txPendingRefund');
+      const lbl = document.getElementById('txPendingRefundLbl');
+      const catVal = document.getElementById('txCategory').value;
+      if (!wrap || !chk) return;
+      if (lbl) lbl.textContent = state.lang === 'en' ? 'Pending refund - money owed to me' : 'بانتظار الاسترداد - مبلغ لي بالخارج';
+      const show = state.formType === 'excluded' && catVal === 'رصيد مرحّل / استرداد';
+      wrap.classList.toggle('hidden', !show);
+      if (!show) chk.checked = false;
     }
 
     // Event Listeners
@@ -1751,7 +1882,42 @@
     });
 
     let editingTxId = null;
+    document.getElementById('smartRescheduleBtn').addEventListener('click', () => {
+      state.savingGoal = 0;
+      saveJson(SAVING_GOAL_KEY, 0);
+      render();
+      showToast(state.lang === 'en' ? 'Saving goal rescheduled for this cycle' : 'تمت إعادة جدولة هدف التوفير وتوزيع المتبقي على الأيام المتبقية');
+    });
+
+    document.getElementById('pendingReceivablesBanner').addEventListener('click', (e) => {
+      if (e.target.closest('#togglePendingBtn')) {
+        showPendingOnly = !showPendingOnly;
+        render();
+      }
+    });
+
     document.getElementById('transactionsList').addEventListener('click', (e) => {
+      const resolveBtn = e.target.closest('button[data-resolve-pending]');
+      if (resolveBtn) {
+        const id = Number(resolveBtn.dataset.resolvePending);
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+        tx.pendingRefund = false;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        state.transactions.push({
+          id: Date.now(),
+          month: getFinancialCycle(todayIso),
+          type: 'income',
+          amount: Number(tx.amount),
+          category: 'استرداد',
+          note: (state.lang === 'en' ? 'Received: ' : 'تم استلام: ') + tx.note,
+          date: todayIso
+        });
+        saveTransactions();
+        render();
+        showToast(state.lang === 'en' ? 'Marked as received & balance restored' : 'تم الاستلام وإعادة المبلغ للرصيد');
+        return;
+      }
       const pickBtn = e.target.closest('button[data-pick-cat]');
       if (pickBtn) {
         const id = Number(pickBtn.dataset.pickCat);
@@ -1781,6 +1947,8 @@
         document.getElementById('txCurrencySelect').value = 'OMR';
         updateTxCurrencyPreview();
         document.getElementById('txCategory').value = tx.category; document.getElementById('txCategoryBtnText').textContent = trCat(tx.category);
+        document.getElementById('txPendingRefund').checked = !!tx.pendingRefund;
+        updatePendingRefundVisibility();
         document.getElementById('txNote').value = tx.note;
         document.getElementById('txDate').value = tx.date;
         addModal.classList.remove('hidden');
@@ -1927,6 +2095,7 @@
       document.getElementById('addForm').reset();
       document.getElementById('txCurrencySelect').value = 'OMR';
       updateTxCurrencyPreview();
+      document.getElementById('txPendingRefund').checked = false;
       document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
       updateCategoryDropdown();
       addModal.classList.remove('hidden');
@@ -1993,11 +2162,12 @@
         if (!note.includes(usdTag)) note = `${note} ${usdTag}`;
       }
 
+      const pendingRefund = state.formType === 'excluded' && category === 'رصيد مرحّل / استرداد' && document.getElementById('txPendingRefund').checked;
       const month = getFinancialCycle(date);
       if (editingTxId) {
         const idx = state.transactions.findIndex(t => t.id === editingTxId);
         if (idx !== -1) {
-          state.transactions[idx] = { ...state.transactions[idx], id: editingTxId, month, type: state.formType, amount, category, note, date };
+          state.transactions[idx] = { ...state.transactions[idx], id: editingTxId, month, type: state.formType, amount, category, note, date, pendingRefund };
         }
         editingTxId = null;
       } else {
@@ -2008,7 +2178,8 @@
           amount,
           category,
           note,
-          date
+          date,
+          pendingRefund
         });
       }
       if (['2026-12', '2026-11', '2026-10'].includes(month)) {
@@ -2768,11 +2939,87 @@
       openCategoryPicker(state.formType, document.getElementById('txCategory').value, (chosen) => {
         document.getElementById('txCategory').value = chosen;
         document.getElementById('txCategoryBtnText').textContent = trCat(chosen);
+        updatePendingRefundVisibility();
       });
     });
 
     syncLatestSmsBalance();
     applyTheme(state.theme);
+    // Should I Buy It? Advisor Modal
+    const advisorModal = document.getElementById('advisorModal');
+    function updateAdvisorCalc() {
+      const isEn = state.lang === 'en';
+      document.getElementById('advisorTitle').textContent = isEn ? 'Should I Buy It? — Quick Advisor' : 'هل أشتريه؟ — المستشار اللحظي';
+      document.getElementById('advisorSavedLabel').textContent = isEn ? 'Money saved from impulse:' : 'أموال أنقذتها من التبذير:';
+      document.getElementById('advisorSavedTotal').textContent = formatMoney(state.savedImpulse || 0);
+      document.getElementById('advisorItemNameLbl').textContent = isEn ? 'Item name' : 'اسم الغرض';
+      document.getElementById('advisorItemPriceLbl').textContent = isEn ? 'Price' : 'السعر';
+      document.getElementById('advisorSkipBtn').textContent = isEn ? 'Skipped It' : 'تراجعت عنه';
+      document.getElementById('advisorBuyBtn').textContent = isEn ? 'Buy It Now' : 'سأشتريه الآن';
+
+      const price = parseFloat(document.getElementById('advisorItemPrice').value) || 0;
+      const wLimit = Math.max(0, Number(state.weeklyLimit) || 0);
+      const goal = Math.max(0, Number(state.savingGoal) || 0);
+      const daysEl = document.getElementById('advisorDaysText');
+      const goalEl = document.getElementById('advisorGoalPctText');
+
+      if (price <= 0) {
+        daysEl.textContent = isEn ? 'Enter a price to calculate weekly limit impact.' : 'أدخل السعر لحساب تأثيره على حدك الأسبوعي وهدفك الادخاري.';
+        goalEl.textContent = '';
+        return;
+      }
+
+      if (wLimit > 0) {
+        const daysEq = (price / (wLimit / 7)).toFixed(1);
+        daysEl.textContent = isEn ? `Equals ${daysEq} days of your weekly limit` : `يساوي ${daysEq} يوماً من حدك الأسبوعي`;
+      } else {
+        daysEl.textContent = isEn ? 'Weekly limit is not set' : 'لم يتم تحديد الحد الأسبوعي بعد';
+      }
+
+      if (goal > 0) {
+        const pctImpact = Math.round((price / goal) * 100);
+        goalEl.textContent = isEn ? `Impacts ${pctImpact}% of your monthly saving goal` : `يؤثر بنسبة ${pctImpact}% على هدفك الادخاري`;
+      } else {
+        goalEl.textContent = isEn ? 'Monthly saving goal is not set' : 'لم يتم تحديد هدف التوفير الشهري بعد';
+      }
+    }
+
+    document.getElementById('openAdvisorBtn').addEventListener('click', () => {
+      document.getElementById('advisorItemName').value = '';
+      document.getElementById('advisorItemPrice').value = '';
+      updateAdvisorCalc();
+      advisorModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('closeAdvisorBtn').addEventListener('click', () => advisorModal.classList.add('hidden'));
+    document.getElementById('advisorItemPrice').addEventListener('input', updateAdvisorCalc);
+
+    document.getElementById('advisorSkipBtn').addEventListener('click', () => {
+      const price = parseFloat(document.getElementById('advisorItemPrice').value) || 0;
+      if (price <= 0) return;
+      state.savedImpulse = Number(((Number(state.savedImpulse) || 0) + price).toFixed(3));
+      saveJson(SAVED_IMPULSE_KEY, state.savedImpulse);
+      advisorModal.classList.add('hidden');
+      showToast(state.lang === 'en' ? `Saved ${formatMoney(price)} from impulse!` : `أحسنت! أُضيف ${formatMoney(price)} إلى أموال أنقذتها من التبذير`);
+    });
+
+    document.getElementById('advisorBuyBtn').addEventListener('click', () => {
+      const price = parseFloat(document.getElementById('advisorItemPrice').value) || 0;
+      const itemName = document.getElementById('advisorItemName').value.trim();
+      advisorModal.classList.add('hidden');
+      editingTxId = null;
+      document.getElementById('addForm').reset();
+      state.formType = 'expense';
+      document.getElementById('txCurrencySelect').value = 'OMR';
+      updateTxCurrencyPreview();
+      document.getElementById('txPendingRefund').checked = false;
+      document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      if (price > 0) document.getElementById('txAmount').value = price;
+      if (itemName) document.getElementById('txNote').value = itemName;
+      updateCategoryDropdown();
+      addModal.classList.remove('hidden');
+    });
+
     applyLanguage(state.lang);
     render();
   </script>
