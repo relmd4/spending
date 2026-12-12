@@ -839,6 +839,26 @@
           <input id="txDate" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
+        <div>
+          <label id="txReceiptLbl" class="block text-xs font-bold text-slate-700 mb-1">إرفاق صورة / فاتورة (اختياري)</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2 px-3 rounded-xl cursor-pointer transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span id="txCamLbl">كاميرا</span>
+              <input id="txCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="flex-1 flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2 px-3 rounded-xl cursor-pointer transition">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span id="txGalLbl">المعرض</span>
+              <input id="txGalleryInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="txImagePreviewWrap" class="hidden mt-2 relative inline-block">
+            <img id="txImagePreview" alt="Receipt" class="h-20 w-20 object-cover rounded-xl border border-slate-200 shadow-xs" />
+            <button type="button" id="txRemoveImageBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
+          </div>
+        </div>
+
         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
           حفظ العملية
         </button>
@@ -869,9 +889,14 @@
               <i data-lucide="mic" class="w-3.5 h-3.5"></i>
               <span id="smsVoiceLbl">صوت</span>
             </button>
-            <label class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition inline-flex items-center gap-1">
+            <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition inline-flex items-center gap-1">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span id="smsCamLbl">كاميرا</span>
+              <input id="smsCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition inline-flex items-center gap-1">
               <i data-lucide="image" class="w-3.5 h-3.5"></i>
-              <span id="smsImgLbl">صورة</span>
+              <span id="smsImgLbl">المعرض</span>
               <input id="smsImageInput" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
@@ -908,7 +933,7 @@
       <img id="shareCardPreviewImg" alt="Monthly Summary Card" class="w-full rounded-xl border border-slate-200 shadow-xs" />
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="nativeShareBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">مشاركة البطاقة</button>
-        <a id="downloadShareCardBtn" download="masari-summary.png" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs text-center transition">حفظ الصورة</a>
+        <button type="button" id="downloadShareCardBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs text-center transition">حفظ الصورة</button>
       </div>
     </div>
   </div>
@@ -972,6 +997,7 @@
         </button>
       </div>
       <textarea id="smsDetailInput" rows="5" placeholder="اكتب أو الصق نص الرسالة أو تفاصيل الفاتورة هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div id="smsDetailImgWrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50"><img id="smsDetailImg" alt="Receipt" class="w-full max-h-64 object-contain mx-auto" /></div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="saveSmsDetailBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition">
           حفظ النص
@@ -1076,6 +1102,24 @@
           <span id="quickBackupNowLbl">نسخ احتياطي فوري</span>
         </button>
         <button type="button" id="closeQuickPulseBtn2" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup Filename -->
+  <div id="backupNameModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="backupNameTitle" class="text-sm font-extrabold text-slate-900">تسمية النسخة الاحتياطية</h3>
+        <button type="button" id="closeBackupNameBtn" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <div>
+        <label for="backupFileNameInput" id="backupNameLbl" class="block text-xs font-bold text-slate-600 mb-1.5">اسم الملف (يمكنك تعديله):</label>
+        <input id="backupFileNameInput" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" dir="ltr" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="confirmBackupExportBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition">حفظ ومشاركة</button>
+        <button type="button" id="cancelBackupNameBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition">إلغاء</button>
       </div>
     </div>
   </div>
@@ -1294,33 +1338,33 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(190, now + 0.07);
-        gain.gain.setValueAtTime(0.20, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.14);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.08);
+        osc.start(now); osc.stop(now + 0.155);
       } else if (kind === 'chime') {
-        [880, 1318.5, 1760].forEach((freq, idx) => {
+        [880, 1318.5].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
-          gain.gain.setValueAtTime(0.22, now + idx * 0.075);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.28);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.35, now + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.15);
           osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(now + idx * 0.075); osc.stop(now + idx * 0.075 + 0.30);
+          osc.start(now + idx * 0.05); osc.stop(now + idx * 0.05 + 0.16);
         });
       } else if (kind === 'confirm') {
         [523.25, 659.25].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-          gain.gain.setValueAtTime(0.18, now + idx * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.16);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.35, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.15);
           osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.18);
+          osc.start(now + idx * 0.045); osc.stop(now + idx * 0.045 + 0.16);
         });
       }
     }
@@ -1380,17 +1424,24 @@
     }
 
     let lastAnimatedMonth = null;
-    function animateValue(el, targetVal, duration = 500) {
+    function animateValue(el, targetVal, duration = 650) {
       if (!el) return;
+      if (el._animRafId) cancelAnimationFrame(el._animRafId);
+      const endVal = Number(targetVal) || 0;
+      el.textContent = formatMoney(0);
       const start = performance.now();
       function step(now) {
-        const p = Math.min(1, (now - start) / duration);
+        const p = Math.min(1, Math.max(0, (now - start) / duration));
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = formatMoney(targetVal * eased);
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = formatMoney(targetVal);
+        el.textContent = formatMoney(endVal * eased);
+        if (p < 1) {
+          el._animRafId = requestAnimationFrame(step);
+        } else {
+          el.textContent = formatMoney(endVal);
+          el._animRafId = null;
+        }
       }
-      requestAnimationFrame(step);
+      el._animRafId = requestAnimationFrame(step);
     }
 
     let isRescheduleAurora = false;
@@ -2013,7 +2064,7 @@
                   <i data-lucide="${iconName}" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="text-sm font-bold text-slate-900 truncate">${t.note}</div>
+                  <div class="text-sm font-bold text-slate-900 truncate flex items-center gap-1.5"><span>${t.note}</span>${t.receiptImg ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold shrink-0">🖼️</span>' : ''}</div>
                   <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
                     <button type="button" data-pick-cat="${t.id}" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-semibold text-xs transition">
                       <span>${trCat(t.category)}</span>
@@ -2159,8 +2210,29 @@
       render();
     });
 
-    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+    const backupNameModal = document.getElementById('backupNameModal');
+    const backupFileNameInput = document.getElementById('backupFileNameInput');
+    function openBackupNameDialog() {
+      const isEn = state.lang === 'en';
+      document.getElementById('backupNameTitle').textContent = isEn ? 'Backup Filename' : 'تسمية النسخة الاحتياطية';
+      document.getElementById('backupNameLbl').textContent = isEn ? 'Filename (editable):' : 'اسم الملف (يمكنك تعديله):';
+      document.getElementById('confirmBackupExportBtn').textContent = isEn ? 'Save & Share' : 'حفظ ومشاركة';
+      document.getElementById('cancelBackupNameBtn').textContent = isEn ? 'Cancel' : 'إلغاء';
+      backupFileNameInput.value = `Malix-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      backupNameModal.classList.remove('hidden');
+    }
+    document.getElementById('exportBackupBtn').addEventListener('click', openBackupNameDialog);
+    document.getElementById('closeBackupNameBtn').addEventListener('click', () => backupNameModal.classList.add('hidden'));
+    document.getElementById('cancelBackupNameBtn').addEventListener('click', () => backupNameModal.classList.add('hidden'));
+    document.getElementById('confirmBackupExportBtn').addEventListener('click', async () => {
+      const isEn = state.lang === 'en';
+      let fileName = (backupFileNameInput.value || '').trim() || `Malix-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      if (!fileName.toLowerCase().endsWith('.json')) fileName += '.json';
+      fileName = fileName.replace(/[\\/:*?"<>|]/g, '-');
+      backupNameModal.classList.add('hidden');
       const payload = {
+        version: 'Malix v3.1',
+        exportedAt: new Date().toISOString(),
         transactions: state.transactions,
         budgets: state.budgets,
         merchantRules: state.merchantRules,
@@ -2174,16 +2246,44 @@
         savedImpulse: state.savedImpulse,
         customCats
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const capFS = window.Capacitor?.Plugins?.Filesystem;
+      const capShare = window.Capacitor?.Plugins?.Share;
+      if (capFS && capShare) {
+        try {
+          const writeRes = await capFS.writeFile({
+            path: fileName,
+            data: jsonStr,
+            directory: 'CACHE',
+            encoding: 'utf8'
+          });
+          let fileUri = writeRes?.uri;
+          if (!fileUri && capFS.getUri) {
+            const uriRes = await capFS.getUri({ path: fileName, directory: 'CACHE' });
+            fileUri = uriRes?.uri;
+          }
+          await capShare.share({
+            title: fileName,
+            text: isEn ? 'Malix Financial Backup' : 'نسخة احتياطية لتطبيق Malix',
+            url: fileUri,
+            dialogTitle: isEn ? 'Save or Share Backup' : 'اختر مكان حفظ النسخة الاحتياطية'
+          });
+          showToast(isEn ? `Backup ready: ${fileName}` : `تم تجهيز النسخة الاحتياطية: ${fileName}`);
+          return;
+        } catch (err) {
+          if (err && String(err.message || err).toLowerCase().includes('cancel')) return;
+        }
+      }
+      const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `masari-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('تم تنزيل النسخة الاحتياطية');
+      showToast(isEn ? `Downloaded: ${fileName}` : `تم تنزيل النسخة الاحتياطية: ${fileName}`);
     });
 
     document.getElementById('importBackupInput').addEventListener('change', (e) => {
@@ -2519,6 +2619,7 @@
         updatePendingRefundVisibility();
         document.getElementById('txNote').value = tx.note;
         document.getElementById('txDate').value = tx.date;
+        syncTxReceiptPreview(tx.receiptImg || '');
         addModal.classList.remove('hidden');
         return;
       }
@@ -2542,6 +2643,14 @@
         document.getElementById('closeSmsDetailOkBtn').textContent = state.lang === 'en' ? 'Close' : 'إغلاق';
         document.getElementById('smsDetailInput').value = tx.rawSms || '';
         document.getElementById('smsDetailInput').placeholder = state.lang === 'en' ? 'Write or paste SMS / receipt text here...' : 'اكتب أو الصق نص الرسالة أو الفاتورة هنا...';
+        const imgWrap = document.getElementById('smsDetailImgWrap');
+        const imgEl = document.getElementById('smsDetailImg');
+        if (tx.receiptImg && imgWrap && imgEl) {
+          imgEl.src = tx.receiptImg;
+          imgWrap.classList.remove('hidden');
+        } else if (imgWrap) {
+          imgWrap.classList.add('hidden');
+        }
         smsDetailModal.classList.remove('hidden');
       }
     });
@@ -2658,6 +2767,51 @@
     document.getElementById('txAmount').addEventListener('input', updateTxCurrencyPreview);
     document.getElementById('txCurrencySelect').addEventListener('change', updateTxCurrencyPreview);
 
+    let pendingTxReceiptImg = '';
+    function syncTxReceiptPreview(dataUrl) {
+      pendingTxReceiptImg = dataUrl || '';
+      const wrap = document.getElementById('txImagePreviewWrap');
+      const img = document.getElementById('txImagePreview');
+      if (pendingTxReceiptImg) {
+        img.src = pendingTxReceiptImg;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+    function compressReceiptImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 640;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.65));
+          };
+          img.onerror = () => resolve(String(reader.result));
+          img.src = String(reader.result);
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+    ['txCameraInput', 'txGalleryInput'].forEach(inpId => {
+      document.getElementById(inpId).addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const compressed = await compressReceiptImage(file);
+        syncTxReceiptPreview(compressed);
+        e.target.value = '';
+      });
+    });
+    document.getElementById('txRemoveImageBtn').addEventListener('click', () => syncTxReceiptPreview(''));
+
     document.getElementById('openAddBtn').addEventListener('click', () => {
       triggerHaptic(18);
       editingTxId = null;
@@ -2666,6 +2820,7 @@
       updateTxCurrencyPreview();
       document.getElementById('txPendingRefund').checked = false;
       document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      syncTxReceiptPreview('');
       updateCategoryDropdown();
       addModal.classList.remove('hidden');
     });
@@ -2736,12 +2891,13 @@
       if (editingTxId) {
         const idx = state.transactions.findIndex(t => t.id === editingTxId);
         if (idx !== -1) {
-          state.transactions[idx] = { ...state.transactions[idx], id: editingTxId, month, type: state.formType, amount, category, note, date, pendingRefund };
+          state.transactions[idx] = { ...state.transactions[idx], id: editingTxId, month, type: state.formType, amount, category, note, date, pendingRefund, receiptImg: pendingTxReceiptImg || undefined };
         }
         editingTxId = null;
       } else {
         state.transactions.push({
           id: Date.now(),
+          receiptImg: pendingTxReceiptImg || undefined,
           month,
           type: state.formType,
           amount,
@@ -3461,8 +3617,7 @@ ${rawTextCheck}`;
     document.getElementById('langArBtn').addEventListener('click', () => applyLanguage('ar'));
     document.getElementById('langEnBtn').addEventListener('click', () => applyLanguage('en'));
 
-    document.getElementById('smsImageInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
+    async function handleSmsImageFile(file, inputEl) {
       if (!file) return;
       const statusEl = document.getElementById('ocrStatusText');
       if ((state.geminiApiKey || '').trim()) {
@@ -3488,12 +3643,12 @@ ${rawTextCheck}`;
         } catch (err) {
           statusEl.textContent = (state.lang === 'en' ? 'Vision error: ' : 'خطأ القراءة: ') + err.message;
         }
-        e.target.value = '';
+        if (inputEl) inputEl.value = '';
         return;
       }
       if (!window.Tesseract) {
         showToast('ميزة قراءة الصور تحتاج اتصالاً بالإنترنت');
-        e.target.value = '';
+        if (inputEl) inputEl.value = '';
         return;
       }
       statusEl.textContent = 'جاري قراءة النص من الصورة...';
@@ -3551,7 +3706,10 @@ ${rawTextCheck}`;
       } catch (err) {
         statusEl.textContent = 'تعذر قراءة الصورة (تأكد من الاتصال بالإنترنت).';
       }
-      e.target.value = '';
+      if (inputEl) inputEl.value = '';
+    }
+    ['smsCameraInput', 'smsImageInput'].forEach(id => {
+      document.getElementById(id).addEventListener('change', (e) => handleSmsImageFile(e.target.files && e.target.files[0], e.target));
     });
 
     // Categories Manager Modal
@@ -4082,7 +4240,9 @@ ${transcript}` : transcript;
         const advice = await callGeminiAPI([{ text: prompt }], false);
         const escaped = advice.trim()
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/^\s*[\*\-]\s+/gm, '• ')
           .replace(/\*\*(.+?)\*\*/g, '<strong class="text-emerald-300 font-extrabold">$1</strong>')
+          .replace(/\*/g, '')
           .replace(/\n/g, '<br>');
         contentEl.innerHTML = escaped;
       } catch (err) {
@@ -4164,8 +4324,8 @@ ${transcript}` : transcript;
       ctx.fillText('Malix v3.1', 540, 1290);
 
       const dataUrl = canvas.toDataURL('image/png');
+      window._latestShareDataUrl = dataUrl;
       document.getElementById('shareCardPreviewImg').src = dataUrl;
-      document.getElementById('downloadShareCardBtn').href = dataUrl;
       canvas.toBlob((blob) => { latestShareBlob = blob; }, 'image/png');
       document.getElementById('shareCardModal').classList.remove('hidden');
     });
@@ -4174,11 +4334,74 @@ ${transcript}` : transcript;
       document.getElementById('shareCardModal').classList.add('hidden');
     });
 
+    document.getElementById('downloadShareCardBtn').addEventListener('click', async () => {
+      const isEn = state.lang === 'en';
+      const dataUrl = window._latestShareDataUrl;
+      if (!dataUrl) return;
+      const base64Data = dataUrl.split(',')[1];
+      const fileName = `Malix-Summary-${state.month}.png`;
+      const capFS = window.Capacitor?.Plugins?.Filesystem;
+      if (capFS) {
+        try {
+          await capFS.writeFile({
+            path: `Malix/${fileName}`,
+            data: base64Data,
+            directory: 'DOCUMENTS',
+            recursive: true
+          });
+          showToast(isEn ? `Saved to Documents/Malix/${fileName}` : `تم حفظ البطاقة في المستندات: Malix/${fileName}`);
+          return;
+        } catch (e) {
+          const capShare = window.Capacitor?.Plugins?.Share;
+          if (capShare) {
+            const w = await capFS.writeFile({ path: fileName, data: base64Data, directory: 'CACHE' });
+            await capShare.share({ title: fileName, url: w.uri });
+            return;
+          }
+        }
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(isEn ? 'Summary card saved!' : 'تم حفظ بطاقة الملخص');
+    });
+
     document.getElementById('nativeShareBtn').addEventListener('click', async () => {
       const isEn = state.lang === 'en';
+      const dataUrl = window._latestShareDataUrl;
+      const capFS = window.Capacitor?.Plugins?.Filesystem;
+      const capShare = window.Capacitor?.Plugins?.Share;
+      if (capFS && capShare && dataUrl) {
+        try {
+          const base64Data = dataUrl.split(',')[1];
+          const fileName = `Malix-Summary-${state.month}.png`;
+          const writeRes = await capFS.writeFile({
+            path: fileName,
+            data: base64Data,
+            directory: 'CACHE'
+          });
+          let fileUri = writeRes?.uri;
+          if (!fileUri && capFS.getUri) {
+            const uriRes = await capFS.getUri({ path: fileName, directory: 'CACHE' });
+            fileUri = uriRes?.uri;
+          }
+          await capShare.share({
+            title: isEn ? 'Malix Monthly Summary' : 'ملخص Malix المالي',
+            text: `Malix (${state.month})`,
+            url: fileUri,
+            dialogTitle: isEn ? 'Share Summary Card' : 'مشاركة بطاقة ملخص الشهر'
+          });
+          return;
+        } catch (err) {
+          if (err && String(err.message || err).toLowerCase().includes('cancel')) return;
+        }
+      }
       if (navigator.share && latestShareBlob) {
         try {
-          const file = new File([latestShareBlob], `masari-${state.month}.png`, { type: 'image/png' });
+          const file = new File([latestShareBlob], `Malix-${state.month}.png`, { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: isEn ? 'Malix Monthly Summary' : 'ملخص Malix المالي' });
             return;
