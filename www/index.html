@@ -112,6 +112,29 @@
       0%, 100% { filter: drop-shadow(0 0 14px rgba(108, 92, 231, 0.6)); }
       50% { filter: drop-shadow(0 0 26px rgba(0, 184, 148, 0.75)); }
     }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+    @keyframes mascotArmWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-12deg); }
+    }
+    @keyframes mascotStarTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+      50% { transform: scale(1.22) rotate(12deg); opacity: 1; }
+    }
+    @keyframes mascotJump {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-12px) scale(1.08); }
+      60% { transform: translateY(2px) scale(0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .mascot-float { animation: mascotFloat 3s ease-in-out infinite; }
+    .mascot-arm-l { transform-origin: 20px 54px; animation: mascotArmWave 2.4s ease-in-out infinite; }
+    .mascot-arm-r { transform-origin: 68px 54px; animation: mascotArmWave 2.4s ease-in-out infinite reverse; }
+    .mascot-star { transform-origin: 44px 12px; animation: mascotStarTwinkle 1.8s ease-in-out infinite; }
+    .mascot-jump { animation: mascotJump 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important; }
     .splash-logo-glow {
       animation: splashGlow 1.6s ease-in-out infinite;
     }
@@ -176,8 +199,8 @@
     <div id="view-home" class="space-y-4">
     <!-- Unified Hero Summary Card (Tadbir-style) -->
     <section id="heroCard" class="card-press bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-4 aurora-emerald">
-      <div class="flex items-start justify-between gap-2">
-        <div>
+      <div class="flex items-start justify-between gap-2 relative">
+        <div class="min-w-0 flex-1">
           <span class="text-xs font-semibold text-emerald-200">المتبقي حتى الراتب</span>
           <div id="kpiNet" class="text-3xl font-extrabold text-white mt-0.5">0</div>
           <p id="kpiSavingsRate" class="text-[11px] text-emerald-200 mt-0.5">نسبة الادخار: 0%</p>
@@ -185,7 +208,43 @@
           <p id="kpiPendingNote" class="hidden text-[11px] text-amber-200/95 mt-0.5"></p>
           <p id="kpiSinkingNote" class="hidden text-[11px] text-indigo-200/95 mt-0.5"></p>
         </div>
-        <span id="daysLeftBadge" class="text-xs font-bold bg-white/15 backdrop-blur-xs text-white px-3 py-1.5 rounded-full whitespace-nowrap">متبقي 0 يوماً</span>
+        <div class="flex flex-col items-end gap-1.5 shrink-0">
+          <span id="daysLeftBadge" class="text-xs font-bold bg-white/15 backdrop-blur-xs text-white px-3 py-1.5 rounded-full whitespace-nowrap">متبقي 0 يوماً</span>
+          <button type="button" id="malixMascotBtn" aria-label="شخصية Malix التفاعلية" class="relative p-1 rounded-2xl hover:bg-white/10 transition focus:outline-none">
+            <svg id="malixMascotSvg" class="w-16 h-16 mascot-float drop-shadow-lg" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mascotBodyGrad" x1="16" y1="20" x2="72" y2="78" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6C5CE7"/>
+                  <stop offset="100%" stop-color="#00B894"/>
+                </linearGradient>
+              </defs>
+              <!-- Twinkling 4-point AI star above head -->
+              <path class="mascot-star" d="M44 4L46.3 9.7L52 12L46.3 14.3L44 20L41.7 14.3L36 12L41.7 9.7L44 4Z" fill="#00E5A3"/>
+              <!-- Alert badge (shown when near limit / alert) -->
+              <g id="mascotAlertBadge" class="hidden">
+                <circle cx="67" cy="18" r="9" fill="#FBBF24" stroke="#12132A" stroke-width="2"/>
+                <text x="67" y="22" text-anchor="middle" fill="#12132A" font-size="12" font-weight="900">!</text>
+              </g>
+              <!-- Little animated arms -->
+              <path class="mascot-arm-l" d="M22 50C14 48 11 42 14 38" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+              <path class="mascot-arm-r" d="M66 50C74 48 77 42 74 38" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+              <!-- Soft rounded shield body -->
+              <path d="M44 23C55 23 65 27 67 31C69 35 68 53 63 63C58 72 49 77 44 79C39 77 30 72 25 63C20 53 19 35 21 31C23 27 33 23 44 23Z" fill="url(#mascotBodyGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+              <!-- Face visor -->
+              <rect x="27" y="38" width="34" height="20" rx="10" fill="#12132A" fill-opacity="0.88"/>
+              <!-- Expressive eyes -->
+              <circle id="mascotEyeL" cx="37" cy="46" r="3.2" fill="#00E5A3"/>
+              <circle id="mascotEyeR" cx="51" cy="46" r="3.2" fill="#00E5A3"/>
+              <!-- Mouth (happy vs thinking) -->
+              <path id="mascotMouth" d="M39 52.5C41.5 55 46.5 55 49 52.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- Mascot Speech Bubble -->
+      <div id="malixMascotBubble" class="hidden bg-slate-900/90 border border-emerald-400/40 text-emerald-100 text-xs font-bold rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2">
+        <span id="malixMascotTipText" class="leading-relaxed"></span>
+        <button type="button" id="closeMascotBubbleBtn" class="text-emerald-300 hover:text-white text-xs font-extrabold shrink-0">✕</button>
       </div>
 
       <div class="grid grid-cols-2 divide-x divide-x-reverse divide-white/15 pt-1">
@@ -1106,20 +1165,25 @@
     </div>
   </div>
 
-  <!-- Modal: Backup Filename -->
+  <!-- Modal: Backup Filename & Direct Save -->
   <div id="backupNameModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-200 space-y-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-200 space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 id="backupNameTitle" class="text-sm font-extrabold text-slate-900">تسمية النسخة الاحتياطية</h3>
+        <h3 id="backupNameTitle" class="text-sm font-extrabold text-slate-900">حفظ النسخة الاحتياطية</h3>
         <button type="button" id="closeBackupNameBtn" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1">✕</button>
       </div>
       <div>
         <label for="backupFileNameInput" id="backupNameLbl" class="block text-xs font-bold text-slate-600 mb-1.5">اسم الملف (يمكنك تعديله):</label>
         <input id="backupFileNameInput" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" dir="ltr" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="confirmBackupExportBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition">حفظ ومشاركة</button>
-        <button type="button" id="cancelBackupNameBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition">إلغاء</button>
+      <p id="backupPathNotice" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 break-all"></p>
+      <div class="space-y-2">
+        <button type="button" id="confirmBackupExportBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition">حفظ مباشر في الجهاز</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="shareBackupAppsBtn" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold py-2 px-3 rounded-xl transition">مشاركة عبر التطبيقات</button>
+          <button type="button" id="copyBackupJsonBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2 px-3 rounded-xl transition">نسخ الكود</button>
+        </div>
+        <button type="button" id="cancelBackupNameBtn" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold py-2 px-3 rounded-xl transition">إغلاق</button>
       </div>
     </div>
   </div>
@@ -1423,25 +1487,33 @@
       requestAnimationFrame(tick);
     }
 
+    window.malixCountAnim = window.malixCountAnim || {};
     let lastAnimatedMonth = null;
-    function animateValue(el, targetVal, duration = 650) {
+    function cancelCountAnim(el) {
+      if (!el || !el.id) return;
+      if (window.malixCountAnim[el.id]) {
+        cancelAnimationFrame(window.malixCountAnim[el.id]);
+        delete window.malixCountAnim[el.id];
+      }
+    }
+    function animateValue(el, targetVal, duration = 550) {
       if (!el) return;
-      if (el._animRafId) cancelAnimationFrame(el._animRafId);
+      cancelCountAnim(el);
       const endVal = Number(targetVal) || 0;
       el.textContent = formatMoney(0);
       const start = performance.now();
       function step(now) {
         const p = Math.min(1, Math.max(0, (now - start) / duration));
-        const eased = 1 - Math.pow(1 - p, 3);
+        const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
         el.textContent = formatMoney(endVal * eased);
         if (p < 1) {
-          el._animRafId = requestAnimationFrame(step);
+          window.malixCountAnim[el.id] = requestAnimationFrame(step);
         } else {
           el.textContent = formatMoney(endVal);
-          el._animRafId = null;
+          delete window.malixCountAnim[el.id];
         }
       }
-      el._animRafId = requestAnimationFrame(step);
+      window.malixCountAnim[el.id] = requestAnimationFrame(step);
     }
 
     let isRescheduleAurora = false;
@@ -1669,7 +1741,7 @@
         lastAnimatedMonth = state.month;
         animateValue(document.getElementById('kpiIncome'), totalIncome);
       } else {
-        document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
+        { const _el = document.getElementById('kpiIncome'); cancelCountAnim(_el); _el.textContent = formatMoney(totalIncome); }
       }
       document.getElementById('kpiIncomeCount').textContent = isEn ? `${incomes.length} income entries` : `${incomes.length} عمليات دخل`;
       const splitEl = document.getElementById('kpiIncomeSplit');
@@ -1682,7 +1754,7 @@
         splitEl.classList.add('hidden');
       }
       if (shouldAnimateCount) animateValue(document.getElementById('kpiExpense'), totalExpense);
-      else document.getElementById('kpiExpense').textContent = formatMoney(totalExpense);
+      else { const _el = document.getElementById('kpiExpense'); cancelCountAnim(_el); _el.textContent = formatMoney(totalExpense); }
       document.getElementById('kpiExpenseCount').textContent = isEn ? `${expenses.length} expenses` : `${expenses.length} عمليات صرف`;
 
       // Previous cycle comparison
@@ -1710,7 +1782,7 @@
 
       const kpiNet = document.getElementById('kpiNet');
       if (shouldAnimateCount) animateValue(kpiNet, net);
-      else kpiNet.textContent = formatMoney(net);
+      else { cancelCountAnim(kpiNet); kpiNet.textContent = formatMoney(net); }
       kpiNet.className = `text-3xl font-extrabold mt-0.5 ${net >= 0 ? 'text-white' : 'text-rose-300'}`;
       document.getElementById('kpiSavingsRate').textContent = totalIncome > 0
         ? (net >= 0 ? (isEn ? `Savings rate: ${savingsRate}%` : `نسبة الادخار: ${savingsRate}%`) : (isEn ? `Deficit: ${Math.abs(savingsRate)}%` : `عجز بنسبة ${Math.abs(savingsRate)}%`))
@@ -1803,7 +1875,7 @@
         projEl.textContent = '';
       }
 
-      // رسم صرفك اليومي بالأعمدة
+      // رسم صرفك اليومي / الأسبوعي بالأعمدة
       const dailyMap = {};
       expenses.forEach(t => {
         dailyMap[t.date] = (dailyMap[t.date] || 0) + Number(t.amount);
@@ -1811,12 +1883,11 @@
       const dailyEntries = Object.entries(dailyMap).sort((a, b) => a[0].localeCompare(b[0]));
       let maxDay = null;
       dailyEntries.forEach(([d, v]) => { if (!maxDay || v > maxDay[1]) maxDay = [d, v]; });
-      document.getElementById('dailyStatsText').textContent = maxDay
-        ? (isEn ? `Peak day: ${maxDay[0]} (${formatMoney(maxDay[1])}) • Daily avg: ${formatMoney(avgDailySpend)}` : `أكبر يوم: ${maxDay[0]} (${formatMoney(maxDay[1])}) • المتوسط اليومي: ${formatMoney(avgDailySpend)}`)
-        : (isEn ? 'No expenses recorded for this cycle yet' : 'لا توجد مصاريف مسجلة لهذه الدورة بعد');
 
       let chartLabels = [];
       let chartData = [];
+      const chartTitleEl = document.getElementById('dailyChartTitle');
+      const statsEl = document.getElementById('dailyStatsText');
       if (state.chartMode === 'weekly') {
         const weekBuckets = [0, 0, 0, 0];
         expenses.forEach(t => {
@@ -1827,20 +1898,41 @@
         });
         chartLabels = isEn ? ['Week 1', 'Week 2', 'Week 3', 'Week 4'] : ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'];
         chartData = weekBuckets;
+        if (chartTitleEl) chartTitleEl.textContent = isEn ? 'Weekly Spending' : 'صرفك الأسبوعي';
+        let maxWIdx = 0;
+        weekBuckets.forEach((v, i) => { if (v > weekBuckets[maxWIdx]) maxWIdx = i; });
+        const avgWeekSpend = totalExpense / 4;
+        if (statsEl) {
+          statsEl.textContent = totalExpense > 0
+            ? (isEn
+                ? `Peak week: ${chartLabels[maxWIdx]} (${formatMoney(weekBuckets[maxWIdx])}) • Weekly avg: ${formatMoney(avgWeekSpend)}`
+                : `أكبر أسبوع: ${chartLabels[maxWIdx]} (${formatMoney(weekBuckets[maxWIdx])}) • المتوسط الأسبوعي: ${formatMoney(avgWeekSpend)}`)
+            : (isEn ? 'No expenses recorded for this cycle yet' : 'لا توجد مصاريف مسجلة لهذه الدورة بعد');
+        }
       } else {
         chartLabels = dailyEntries.length ? dailyEntries.map(e => e[0].slice(5)) : [isEn ? 'No data' : 'لا بيانات'];
         chartData = dailyEntries.length ? dailyEntries.map(e => e[1]) : [0];
+        if (chartTitleEl) chartTitleEl.textContent = isEn ? 'Daily Spending' : 'صرفك اليومي';
+        if (statsEl) {
+          statsEl.textContent = maxDay
+            ? (isEn ? `Peak day: ${maxDay[0]} (${formatMoney(maxDay[1])}) • Daily avg: ${formatMoney(avgDailySpend)}` : `أكبر يوم: ${maxDay[0]} (${formatMoney(maxDay[1])}) • المتوسط اليومي: ${formatMoney(avgDailySpend)}`)
+            : (isEn ? 'No expenses recorded for this cycle yet' : 'لا توجد مصاريف مسجلة لهذه الدورة بعد');
+        }
       }
 
       const innerWrap = document.getElementById('dailyChartInner');
       const scrollWrap = document.getElementById('dailyChartScroll');
+      if (scrollWrap) scrollWrap.setAttribute('dir', 'ltr');
       if (innerWrap) {
         const minW = state.chartMode === 'daily' ? Math.max(320, chartLabels.length * 42) : 320;
         innerWrap.style.minWidth = `${minW}px`;
       }
 
+      if (dailyChartInst) {
+        dailyChartInst.destroy();
+        dailyChartInst = null;
+      }
       const dCtx = document.getElementById('dailyChart').getContext('2d');
-      if (dailyChartInst) dailyChartInst.destroy();
       dailyChartInst = new Chart(dCtx, {
         type: 'bar',
         data: {
@@ -1868,8 +1960,8 @@
           }
         }
       });
-      if (scrollWrap && state.chartMode === 'daily') {
-        setTimeout(() => { scrollWrap.scrollLeft = scrollWrap.scrollWidth; }, 50);
+      if (scrollWrap) {
+        setTimeout(() => { scrollWrap.scrollLeft = scrollWrap.scrollWidth; }, 60);
       }
 
       let monthlyRate = goal;
@@ -1994,13 +2086,32 @@
       if (heroCard) {
         heroCard.classList.remove('aurora-emerald', 'aurora-amber', 'aurora-coral');
         const wRatio = wLimit > 0 ? (weeklySpent / wLimit) : 0;
+        const isAlertState = isRescheduleAurora || wRatio >= 0.8 || (goal > 0 && safeLeft < 0);
         if (isRescheduleAurora) {
           heroCard.classList.add('aurora-coral');
-        } else if (wRatio >= 0.8 || (goal > 0 && safeLeft < 0)) {
+        } else if (isAlertState) {
           heroCard.classList.add('aurora-amber');
         } else {
           heroCard.classList.add('aurora-emerald');
         }
+        // Update interactive Malix Mascot expression & personalized tip
+        const alertBadge = document.getElementById('mascotAlertBadge');
+        const mouthEl = document.getElementById('mascotMouth');
+        const eyeL = document.getElementById('mascotEyeL');
+        const eyeR = document.getElementById('mascotEyeR');
+        if (alertBadge) alertBadge.classList.toggle('hidden', !isAlertState);
+        if (mouthEl) mouthEl.setAttribute('d', isAlertState ? 'M39 54C42 52 46 52 49 54' : 'M39 52.5C41.5 55 46.5 55 49 52.5');
+        if (eyeL && eyeR) {
+          eyeL.setAttribute('fill', isAlertState ? '#FBBF24' : '#00E5A3');
+          eyeR.setAttribute('fill', isAlertState ? '#FBBF24' : '#00E5A3');
+        }
+        window._mascotDailyTip = isAlertState
+          ? (isEn
+              ? `Heads up! Safe today is ${formatMoney(dailyAllow)}. Keep non-essentials paused today.`
+              : `تنبيه لطيف! المتاح لك اليوم ${formatMoney(dailyAllow)}؛ حاول تأجيل غير الضروريات اليوم.`)
+          : (isEn
+              ? `Great pace! You can safely spend ${formatMoney(dailyAllow)} today while protecting your goal.`
+              : `أداء ممتاز! تقدر تصرف اليوم حتى ${formatMoney(dailyAllow)} بأمان مع حماية هدفك.`);
       }
 
       const incomeEntries = groupByCategory(incomes);
@@ -2212,24 +2323,10 @@
 
     const backupNameModal = document.getElementById('backupNameModal');
     const backupFileNameInput = document.getElementById('backupFileNameInput');
-    function openBackupNameDialog() {
-      const isEn = state.lang === 'en';
-      document.getElementById('backupNameTitle').textContent = isEn ? 'Backup Filename' : 'تسمية النسخة الاحتياطية';
-      document.getElementById('backupNameLbl').textContent = isEn ? 'Filename (editable):' : 'اسم الملف (يمكنك تعديله):';
-      document.getElementById('confirmBackupExportBtn').textContent = isEn ? 'Save & Share' : 'حفظ ومشاركة';
-      document.getElementById('cancelBackupNameBtn').textContent = isEn ? 'Cancel' : 'إلغاء';
-      backupFileNameInput.value = `Malix-Backup-${new Date().toISOString().slice(0, 10)}.json`;
-      backupNameModal.classList.remove('hidden');
-    }
-    document.getElementById('exportBackupBtn').addEventListener('click', openBackupNameDialog);
-    document.getElementById('closeBackupNameBtn').addEventListener('click', () => backupNameModal.classList.add('hidden'));
-    document.getElementById('cancelBackupNameBtn').addEventListener('click', () => backupNameModal.classList.add('hidden'));
-    document.getElementById('confirmBackupExportBtn').addEventListener('click', async () => {
-      const isEn = state.lang === 'en';
+    function buildBackupJsonAndName() {
       let fileName = (backupFileNameInput.value || '').trim() || `Malix-Backup-${new Date().toISOString().slice(0, 10)}.json`;
       if (!fileName.toLowerCase().endsWith('.json')) fileName += '.json';
       fileName = fileName.replace(/[\\/:*?"<>|]/g, '-');
-      backupNameModal.classList.add('hidden');
       const payload = {
         version: 'Malix v3.1',
         exportedAt: new Date().toISOString(),
@@ -2246,34 +2343,66 @@
         savedImpulse: state.savedImpulse,
         customCats
       };
-      const jsonStr = JSON.stringify(payload, null, 2);
-      const capFS = window.Capacitor?.Plugins?.Filesystem;
-      const capShare = window.Capacitor?.Plugins?.Share;
-      if (capFS && capShare) {
+      return { fileName, jsonStr: JSON.stringify(payload, null, 2) };
+    }
+    function openBackupNameDialog() {
+      const isEn = state.lang === 'en';
+      document.getElementById('backupNameTitle').textContent = isEn ? 'Save Backup' : 'حفظ النسخة الاحتياطية';
+      document.getElementById('backupNameLbl').textContent = isEn ? 'Filename (editable):' : 'اسم الملف (يمكنك تعديله):';
+      document.getElementById('confirmBackupExportBtn').textContent = isEn ? 'Save to Device' : 'حفظ مباشر في الجهاز';
+      document.getElementById('shareBackupAppsBtn').textContent = isEn ? 'Share via Apps' : 'مشاركة عبر التطبيقات';
+      document.getElementById('copyBackupJsonBtn').textContent = isEn ? 'Copy JSON' : 'نسخ الكود';
+      document.getElementById('cancelBackupNameBtn').textContent = isEn ? 'Close' : 'إغلاق';
+      document.getElementById('backupPathNotice').classList.add('hidden');
+      backupFileNameInput.value = `Malix-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      backupNameModal.classList.remove('hidden');
+    }
+    document.getElementById('exportBackupBtn').addEventListener('click', openBackupNameDialog);
+    document.getElementById('closeBackupNameBtn').addEventListener('click', () => backupNameModal.classList.add('hidden'));
+    document.getElementById('cancelBackupNameBtn').addEventListener('click', () => backupNameModal.classList.add('hidden'));
+
+    document.getElementById('confirmBackupExportBtn').addEventListener('click', async () => {
+      const isEn = state.lang === 'en';
+      const { fileName, jsonStr } = buildBackupJsonAndName();
+      const notice = document.getElementById('backupPathNotice');
+      // 1. Try native system folder picker if supported
+      if (window.showSaveFilePicker) {
         try {
-          const writeRes = await capFS.writeFile({
-            path: fileName,
-            data: jsonStr,
-            directory: 'CACHE',
-            encoding: 'utf8'
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{ description: 'JSON Backup', accept: { 'application/json': ['.json'] } }]
           });
-          let fileUri = writeRes?.uri;
-          if (!fileUri && capFS.getUri) {
-            const uriRes = await capFS.getUri({ path: fileName, directory: 'CACHE' });
-            fileUri = uriRes?.uri;
-          }
-          await capShare.share({
-            title: fileName,
-            text: isEn ? 'Malix Financial Backup' : 'نسخة احتياطية لتطبيق Malix',
-            url: fileUri,
-            dialogTitle: isEn ? 'Save or Share Backup' : 'اختر مكان حفظ النسخة الاحتياطية'
-          });
-          showToast(isEn ? `Backup ready: ${fileName}` : `تم تجهيز النسخة الاحتياطية: ${fileName}`);
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          notice.textContent = isEn ? `Saved to chosen folder: ${handle.name}` : `تم الحفظ بنجاح في المجلد المختار: ${handle.name}`;
+          notice.classList.remove('hidden');
+          showToast(isEn ? 'Backup saved!' : 'تم حفظ النسخة الاحتياطية');
           return;
         } catch (err) {
-          if (err && String(err.message || err).toLowerCase().includes('cancel')) return;
+          if (err && err.name === 'AbortError') return;
         }
       }
+      // 2. Capacitor Filesystem -> Directory.Documents/Malix-Backups/<fileName>
+      const capFS = window.Capacitor?.Plugins?.Filesystem;
+      if (capFS) {
+        try {
+          const relPath = `Malix-Backups/${fileName}`;
+          const writeRes = await capFS.writeFile({
+            path: relPath,
+            data: jsonStr,
+            directory: 'DOCUMENTS',
+            recursive: true,
+            encoding: 'utf8'
+          });
+          const fullPath = writeRes?.uri || `Documents/${relPath}`;
+          notice.textContent = isEn ? `Saved at: ${fullPath}` : `تم الحفظ في: Documents/${relPath} (${fullPath})`;
+          notice.classList.remove('hidden');
+          showToast(isEn ? `Saved to Documents/${relPath}` : `تم الحفظ في Documents/${relPath}`);
+          return;
+        } catch (err) {}
+      }
+      // 3. Browser download fallback
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2283,7 +2412,53 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(isEn ? `Downloaded: ${fileName}` : `تم تنزيل النسخة الاحتياطية: ${fileName}`);
+      notice.textContent = isEn ? `Downloaded to Downloads/${fileName}` : `تم التنزيل باسم: ${fileName}`;
+      notice.classList.remove('hidden');
+      showToast(isEn ? `Downloaded: ${fileName}` : `تم تنزيل: ${fileName}`);
+    });
+
+    document.getElementById('shareBackupAppsBtn').addEventListener('click', async () => {
+      const isEn = state.lang === 'en';
+      const { fileName, jsonStr } = buildBackupJsonAndName();
+      const capFS = window.Capacitor?.Plugins?.Filesystem;
+      const capShare = window.Capacitor?.Plugins?.Share;
+      if (capFS && capShare) {
+        try {
+          const writeRes = await capFS.writeFile({ path: fileName, data: jsonStr, directory: 'CACHE', encoding: 'utf8' });
+          let fileUri = writeRes?.uri;
+          if (!fileUri && capFS.getUri) {
+            const uriRes = await capFS.getUri({ path: fileName, directory: 'CACHE' });
+            fileUri = uriRes?.uri;
+          }
+          await capShare.share({
+            title: fileName,
+            text: isEn ? 'Malix Financial Backup' : 'نسخة احتياطية لتطبيق Malix',
+            url: fileUri,
+            dialogTitle: isEn ? 'Share Backup' : 'مشاركة النسخة الاحتياطية'
+          });
+          return;
+        } catch (err) {
+          if (err && String(err.message || err).toLowerCase().includes('cancel')) return;
+        }
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: fileName, text: jsonStr });
+          return;
+        } catch (e) {}
+      }
+      showToast(isEn ? 'Use Save to Device or Copy JSON' : 'استخدم الحفظ المباشر أو نسخ الكود');
+    });
+
+    document.getElementById('copyBackupJsonBtn').addEventListener('click', async () => {
+      const isEn = state.lang === 'en';
+      const { jsonStr } = buildBackupJsonAndName();
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        showToast(isEn ? 'Backup JSON copied to clipboard!' : 'تم نسخ كود النسخة الاحتياطية للحافظة');
+      } catch (e) {
+        showToast(isEn ? 'Copy failed' : 'تعذر النسخ');
+      }
     });
 
     document.getElementById('importBackupInput').addEventListener('change', (e) => {
@@ -3474,7 +3649,7 @@ ${rawTextCheck}`;
       setTxt('#view-goals section > div:nth-child(2) p', t.visionSub);
       setTxt('#incomeChartTitle', t.incomeChartTitle);
       setTxt('#expenseChartTitle', t.expenseChartTitle);
-      setTxt('#dailyChartTitle', t.dailyChartTitle);
+      setTxt('#dailyChartTitle', state.chartMode === 'weekly' ? (isEn ? 'Weekly Spending' : 'صرفك الأسبوعي') : t.dailyChartTitle);
       setTxt('#view-transactions h2', t.txTitle);
       setTxt('#view-settings section:first-child h2', t.settingsThemeTitle);
       setTxt('#view-settings section:first-child p', t.settingsThemeSub);
@@ -4414,6 +4589,27 @@ ${transcript}` : transcript;
       }
       showToast(isEn ? 'Use Save Image to store and share manually' : 'استخدم زر حفظ الصورة للمشاركة يدوياً');
     });
+
+    // Interactive Malix Mascot Click
+    const mascotBtn = document.getElementById('malixMascotBtn');
+    const mascotSvg = document.getElementById('malixMascotSvg');
+    const mascotBubble = document.getElementById('malixMascotBubble');
+    const mascotTipText = document.getElementById('malixMascotTipText');
+    if (mascotBtn && mascotSvg && mascotBubble) {
+      mascotBtn.addEventListener('click', () => {
+        mascotSvg.classList.remove('mascot-jump');
+        void mascotSvg.offsetWidth;
+        mascotSvg.classList.add('mascot-jump');
+        setTimeout(() => mascotSvg.classList.remove('mascot-jump'), 520);
+        playSound('chime');
+        triggerHaptic(18);
+        mascotTipText.textContent = window._mascotDailyTip || (state.lang === 'en' ? 'Keep tracking smartly!' : 'استمر في التتبع الذكي!');
+        mascotBubble.classList.toggle('hidden');
+      });
+      document.getElementById('closeMascotBubbleBtn').addEventListener('click', () => {
+        mascotBubble.classList.add('hidden');
+      });
+    }
 
     // Splash Screen 1.2s fadeout
     setTimeout(() => {
