@@ -31,18 +31,85 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install & Add Android
+      - name: Install Plugins & Add Android
         run: |
           npm install
+          npm install @capacitor/filesystem @capacitor/share
           npx cap add android
           npx cap sync android
 
-      - name: Add VIBRATE Permission & Apply Malix Launcher Icon
+      - name: Inject Permissions, WebChromeClient & Launcher Icon
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "android.permission.VIBRATE" "$MANIFEST"; then
-            sed -i 's|<application|    <uses-permission android:name="android.permission.VIBRATE" />\n\n    <application|' "$MANIFEST"
-          fi
+          python3 - << 'PYEOF'
+          import glob, re
+
+          # 1. Inject Android permissions into AndroidManifest.xml
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              m = f.read()
+          perms = [
+              "android.permission.VIBRATE",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.CAMERA",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+          ]
+          inject = ""
+          for p in perms:
+              if p not in m:
+                  inject += f'    <uses-permission android:name="{p}" />\n'
+          if inject:
+              m = m.replace("<application", inject + "\n    <application", 1)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(m)
+
+          # 2. Patch MainActivity.java for BridgeWebChromeClient onPermissionRequest + runtime permissions
+          java_files = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          for jp in java_files:
+              with open(jp, "r", encoding="utf-8") as f:
+                  src = f.read()
+              if "onPermissionRequest" in src:
+                  continue
+              imports = (
+                  "import android.Manifest;\n"
+                  "import android.content.pm.PackageManager;\n"
+                  "import android.os.Bundle;\n"
+                  "import android.webkit.PermissionRequest;\n"
+                  "import androidx.core.app.ActivityCompat;\n"
+                  "import androidx.core.content.ContextCompat;\n"
+                  "import com.getcapacitor.BridgeWebChromeClient;\n"
+              )
+              src = re.sub(r"(package\s+[^;]+;)", r"\1\n\n" + imports, src, count=1)
+              override_body = (
+                  "\n    @Override\n"
+                  "    public void onCreate(Bundle savedInstanceState) {\n"
+                  "        super.onCreate(savedInstanceState);\n"
+                  "        String[] reqPerms = new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA};\n"
+                  "        boolean needReq = false;\n"
+                  "        for (String p : reqPerms) {\n"
+                  "            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {\n"
+                  "                needReq = true;\n"
+                  "            }\n"
+                  "        }\n"
+                  "        if (needReq) {\n"
+                  "            ActivityCompat.requestPermissions(this, reqPerms, 1001);\n"
+                  "        }\n"
+                  "        if (this.bridge != null && this.bridge.getWebView() != null) {\n"
+                  "            this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {\n"
+                  "                @Override\n"
+                  "                public void onPermissionRequest(final PermissionRequest request) {\n"
+                  "                    runOnUiThread(() -> request.grant(request.getResources()));\n"
+                  "                }\n"
+                  "            });\n"
+                  "        }\n"
+                  "    }\n"
+                  "}\n"
+              )
+              idx = src.rfind("}")
+              if idx != -1:
+                  src = src[:idx] + override_body
+                  with open(jp, "w", encoding="utf-8") as f:
+                      f.write(src)
+          PYEOF
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
             mkdir -p "android/app/src/main/res/$dir"
