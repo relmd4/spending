@@ -2,17 +2,19 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Read app version
+      - name: Extract App Version
         id: ver
         run: |
           VER=$(grep -oP 'name="app-version"\s+content="\K[^"]+' www/index.html || echo "v3.1")
@@ -29,35 +31,54 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Add Android platform
-        run: npx cap add android
+      - name: Install & Add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
 
       - name: Apply Malix Launcher Icon
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-            mkdir -p "android/app/src/main/res/$d"
-            cp www/icon-512.png "android/app/src/main/res/$d/ic_launcher.png"
-            cp www/icon-512.png "android/app/src/main/res/$d/ic_launcher_round.png"
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            cp www/icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
+            cp www/icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
           done
 
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-      - name: Build & Sign APK with fixed keystore
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cd ..
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
-          "$APKSIGNER" sign --ks masari-debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "Malix-${{ steps.ver.outputs.version }}.apk" android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload APK
+      - name: Sign & Name APK
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks masari-debug.keystore \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            "$APK_PATH"
+          mkdir -p dist-apk
+          cp "$APK_PATH" "dist-apk/Malix-${{ steps.ver.outputs.version }}.apk"
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Malix-${{ steps.ver.outputs.version }}-apk
-          path: Malix-${{ steps.ver.outputs.version }}.apk
+          path: dist-apk/Malix-${{ steps.ver.outputs.version }}.apk
+
+      - name: Publish Direct APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.ver.outputs.version }}"
+          FILE="dist-apk/Malix-${TAG}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+          else
+            gh release create "$TAG" "$FILE" --title "Malix $TAG" --notes "Malix $TAG Android APK"
+          fi
