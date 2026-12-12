@@ -529,7 +529,7 @@
           </div>
           <div>
             <label for="geminiModelInput" id="geminiModelLbl" class="block text-xs font-bold text-slate-700 mb-1">اسم الموديل</label>
-            <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="geminiModelInput" type="text" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1093,7 +1093,7 @@
       savedImpulse: loadJson(SAVED_IMPULSE_KEY, 0),
       sinkingFunds: loadJson(SINKING_FUNDS_KEY, []),
       geminiApiKey: loadJson(GEMINI_KEY_STORAGE, ''),
-      geminiModel: loadJson(GEMINI_MODEL_STORAGE, 'gemini-2.5-flash'),
+      geminiModel: loadJson(GEMINI_MODEL_STORAGE, 'gemini-3.5-flash-lite'),
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -2493,7 +2493,7 @@
 
     async function callGeminiAPI(parts, jsonMode = false) {
       const apiKey = (state.geminiApiKey || '').trim();
-      const model = (state.geminiModel || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+      const model = (state.geminiModel || 'gemini-3.5-flash-lite').trim() || 'gemini-2.5-flash';
       if (!apiKey) throw new Error(state.lang === 'en' ? 'Please enter Gemini API Key in Settings first.' : 'يرجى إدخال مفتاح Gemini API في الإعدادات أولاً.');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const body = {
@@ -3676,7 +3676,8 @@ ${rawTextCheck}`;
     const keyInp = document.getElementById('geminiApiKeyInput');
     const modInp = document.getElementById('geminiModelInput');
     if (keyInp) keyInp.value = state.geminiApiKey || '';
-    if (modInp) modInp.value = state.geminiModel || 'gemini-2.5-flash';
+    if (state.geminiModel === 'gemini-2.5-flash') { state.geminiModel = 'gemini-3.5-flash-lite'; saveJson(GEMINI_MODEL_STORAGE, state.geminiModel); }
+    if (modInp) modInp.value = state.geminiModel || 'gemini-3.5-flash-lite';
 
     document.getElementById('toggleGeminiKeyBtn').addEventListener('click', () => {
       keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
