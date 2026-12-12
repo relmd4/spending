@@ -34,7 +34,7 @@ jobs:
       - name: Install Plugins & Add Android
         run: |
           npm install
-          npm install @capacitor/filesystem @capacitor/share
+          npm install @capacitor/filesystem@^6.0.0 @capacitor/share@^6.0.0 --legacy-peer-deps
           npx cap add android
           npx cap sync android
 
