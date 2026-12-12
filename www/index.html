@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.9" />
+  <meta name="app-version" content="v3.0" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -298,6 +298,21 @@
 
     <!-- VIEW 3: التحليلات -->
     <div id="view-analytics" class="hidden space-y-6">
+    <!-- AI Behavioral Advisor & Shareable Card Bar -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="aiBehaviorBtn" type="button" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="aiBehaviorBtnLbl">تحليل سلوكي بالذكاء الاصطناعي</span>
+        </button>
+        <button id="shareSummaryBtn" type="button" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span id="shareSummaryBtnLbl">مشاركة بطاقة ملخص الشهر</span>
+        </button>
+      </div>
+      <div id="aiBehaviorBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+    </section>
+
     <!-- Core Two-Way Breakdown: Where Income Came From vs Where Expenses Went -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Income Sources -->
@@ -380,7 +395,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.9</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v3.0</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -495,6 +510,33 @@
             <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
         </div>
+      </section>
+
+      <section id="geminiSettingsSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h2 id="geminiSectionTitle" class="text-base font-extrabold text-slate-900">الذكاء الاصطناعي - Gemini AI</h2>
+          <p id="geminiSectionSub" class="text-xs text-slate-500">يُحفظ المفتاح محلياً على جهازك فقط لتشغيل التحليل الذكي والفواتير والصوت</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="geminiApiKeyInput" id="geminiKeyLbl" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
+            <div class="flex items-center gap-1.5">
+              <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="toggleGeminiKeyBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 p-2 rounded-xl transition" title="إظهار/إخفاء">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="geminiModelInput" id="geminiModelLbl" class="block text-xs font-bold text-slate-700 mb-1">اسم الموديل</label>
+            <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="saveGeminiBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">حفظ الإعدادات</button>
+          <button id="testGeminiBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl transition">اختبار الاتصال</button>
+        </div>
+        <p id="geminiTestStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
       </section>
 
       <section id="dataManagementSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
@@ -721,31 +763,70 @@
     </div>
   </div>
 
-  <!-- Modal: Bank SMS Parser Simulation -->
+  <!-- Modal: Smart Input Center (Batch SMS + Gemini Vision + Voice + Review) -->
   <div id="smsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">محاكاة قراءة رسالة البنك</h3>
+        <h3 id="smsModalTitle" class="text-base font-extrabold text-slate-900">مركز الإدخال الذكي (Gemini AI)</h3>
         <button type="button" id="closeSmsBtn" class="text-slate-400 hover:text-slate-700 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500">الصق رسالة بنكية ليقوم البرنامج باستخراج المبلغ والنوع والفئة تلقائياً مثل ORA:</p>
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم خصم 14.500 ر.ع من بطاقتك لدى مطعم ومقهى الواحة">مثال مصروف مطعم</button>
-        <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم إيداع مبلغ 250 ر.ع في حسابك من تصميم موقع عمل حر">مثال إيداع دخل</button>
+
+      <div id="smsInputView" class="space-y-3">
+        <p id="smsModalSub" class="text-xs text-slate-500">الصق رسالة أو دفعة رسائل بنكية، أو ارفع فاتورة، أو استخدم الميكروفون لإضافة عدة عمليات دفعة واحدة:</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم خصم 14.500 ر.ع من بطاقتك لدى مطعم ومقهى الواحة">مثال مصروف مطعم</button>
+          <button type="button" class="sample-sms text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold" data-sms="تم إيداع مبلغ 250 ر.ع في حسابك من تصميم موقع عمل حر">مثال إيداع دخل</button>
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2.5">
+          <span id="ocrStatusText" class="text-xs text-slate-600 font-semibold truncate">فاتورة / لقطة شاشة أو إدخال صوتي:</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="smsVoiceBtn" title="إدخال صوتي" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+              <span id="smsVoiceLbl">صوت</span>
+            </button>
+            <label class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition inline-flex items-center gap-1">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span id="smsImgLbl">صورة</span>
+              <input id="smsImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <textarea id="smsInput" rows="4" placeholder="اكتب أو الصق رسالة أو عدة رسائل بنكية، أو انطق مصاريفك..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <button type="button" id="parseSmsBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+          تحليل واستخراج العمليات
+        </button>
       </div>
-      <div class="flex items-center justify-between gap-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2.5">
-        <span id="ocrStatusText" class="text-xs text-slate-600 font-semibold">أو ارفع صورة فاتورة / لقطة شاشة:</span>
-        <label class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition">
-          <span>اختيار صورة</span>
-          <input id="smsImageInput" type="file" accept="image/*" class="hidden" />
-        </label>
+
+      <div id="smsReviewView" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="smsReviewCount" class="text-xs font-extrabold text-indigo-700"></span>
+          <button type="button" id="backToSmsInputBtn" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline">رجوع للتعديل</button>
+        </div>
+        <div id="smsReviewList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
+        <button type="button" id="confirmBatchSaveBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+          اعتماد وحفظ الكل
+        </button>
       </div>
-      <textarea id="smsInput" rows="3" placeholder="اكتب أو الصق رسالة البنك هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-      <button type="button" id="parseSmsBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
-        تحليل وإضافة تلقائياً
-      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Shareable Monthly Summary Card -->
+  <div id="shareCardModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="shareCardTitle" class="text-base font-extrabold text-slate-900">بطاقة ملخص الشهر</h3>
+        <button type="button" id="closeShareCardBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <canvas id="summaryShareCanvas" width="1080" height="1350" class="hidden"></canvas>
+      <img id="shareCardPreviewImg" alt="Monthly Summary Card" class="w-full rounded-xl border border-slate-200 shadow-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="nativeShareBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">مشاركة البطاقة</button>
+        <a id="downloadShareCardBtn" download="masari-summary.png" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs text-center transition">حفظ الصورة</a>
+      </div>
     </div>
   </div>
 
@@ -971,6 +1052,8 @@
     const CARRYOVER_KEY = 'masari_carryover_v1';
     const SAVED_IMPULSE_KEY = 'masari_saved_impulse_v1';
     const SINKING_FUNDS_KEY = 'masari_sinking_funds_v1';
+    const GEMINI_KEY_STORAGE = 'masari_gemini_api_key_v1';
+    const GEMINI_MODEL_STORAGE = 'masari_gemini_model_v1';
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
     let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
     // إزالة أي تكرار بين الفئات المخصصة والفئات الفرعية
@@ -1009,6 +1092,8 @@
       carryover: loadJson(CARRYOVER_KEY, 0),
       savedImpulse: loadJson(SAVED_IMPULSE_KEY, 0),
       sinkingFunds: loadJson(SINKING_FUNDS_KEY, []),
+      geminiApiKey: loadJson(GEMINI_KEY_STORAGE, ''),
+      geminiModel: loadJson(GEMINI_MODEL_STORAGE, 'gemini-2.5-flash'),
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -2406,7 +2491,202 @@
       return Number((inUsd * (USD_RATES[state.currency] || 1)).toFixed(state.currency === 'ر.ع.' ? 3 : 2));
     }
 
-    document.getElementById('parseSmsBtn').addEventListener('click', () => {
+    async function callGeminiAPI(parts, jsonMode = false) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      const model = (state.geminiModel || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+      if (!apiKey) throw new Error(state.lang === 'en' ? 'Please enter Gemini API Key in Settings first.' : 'يرجى إدخال مفتاح Gemini API في الإعدادات أولاً.');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [{ parts }],
+        generationConfig: jsonMode ? { responseMimeType: 'application/json', temperature: 0.1 } : { temperature: 0.4 }
+      };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      }
+      let txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (jsonMode) {
+        txt = txt.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+        return JSON.parse(txt);
+      }
+      return txt;
+    }
+
+    function buildGeminiExtractionPrompt(userContentNote) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const expTree = EXPENSE_CATEGORIES.map(m => {
+        const subs = subCats[m] || [];
+        return subs.length ? `${m} (${subs.join(', ')})` : m;
+      }).join(' | ');
+      return `Extract financial transactions from the provided ${userContentNote}.
+Today's date: ${todayIso}.
+Return ONLY a JSON array of objects, each with:
+- "amount": number (original numeric amount)
+- "currency": string ("OMR", "USD", "EUR", "SAR", "AED", "GBP", etc.; default "OMR" if Omani rial / ريال / بيسة)
+- "type": "expense" | "income" | "excluded"
+- "category": exact match from these categories:
+  * If expense: [${expTree}] (prefer exact subcategory name when applicable, else main category)
+  * If income: [${INCOME_CATEGORIES.join(', ')}]
+  * If excluded (transfer between own accounts, refund/carryover, loan): [${EXCLUDED_CATEGORIES.join(', ')}]
+- "note": short merchant/description (string)
+- "date": "YYYY-MM-DD" (use ${todayIso} if date is missing)`;
+    }
+
+    let pendingReviewItems = [];
+    function openSmsReview(items) {
+      const isEn = state.lang === 'en';
+      pendingReviewItems = items.map(it => {
+        const rawAmt = Math.max(0.001, Number(it.amount) || 0);
+        const cur = String(it.currency || 'OMR').toUpperCase();
+        let omrAmt = rawAmt;
+        let noteStr = String(it.note || (isEn ? 'Transaction' : 'عملية مالية')).trim();
+        if (cur !== 'OMR' && cur !== 'ر.ع' && cur !== 'ر.ع.') {
+          const ratesToOmr = { USD: 0.385, EUR: 0.420, GBP: 0.490, SAR: 0.103, AED: 0.105 };
+          const rate = ratesToOmr[cur];
+          omrAmt = rate ? Number((rawAmt * rate).toFixed(3)) : convertToSelectedCurrency(rawAmt, cur);
+          if (!noteStr.includes(cur)) noteStr = `${noteStr} (${rawAmt} ${cur})`;
+        }
+        const typeVal = ['expense', 'income', 'excluded'].includes(it.type) ? it.type : 'expense';
+        const validCats = typeVal === 'income' ? INCOME_CATEGORIES : (typeVal === 'excluded' ? EXCLUDED_CATEGORIES : getAllExpenseOptions());
+        const catVal = validCats.includes(it.category) ? it.category : (validCats[0] || 'تسوق ومستلزمات');
+        const dateVal = /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : new Date().toISOString().slice(0, 10);
+        return { amount: omrAmt, type: typeVal, category: catVal, note: noteStr, date: dateVal };
+      });
+      renderSmsReviewList();
+      document.getElementById('smsInputView').classList.add('hidden');
+      document.getElementById('smsReviewView').classList.remove('hidden');
+    }
+
+    function renderSmsReviewList() {
+      const isEn = state.lang === 'en';
+      document.getElementById('smsReviewCount').textContent = isEn
+        ? `Extracted ${pendingReviewItems.length} transaction(s) — review before saving`
+        : `تم استخراج ${pendingReviewItems.length} عملية — راجعها قبل الحفظ`;
+      const listEl = document.getElementById('smsReviewList');
+      if (!pendingReviewItems.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${isEn ? 'No items left.' : 'لا توجد عمليات متبقية.'}</p>`;
+        return;
+      }
+      listEl.innerHTML = pendingReviewItems.map((it, i) => {
+        const opts = it.type === 'income' ? INCOME_CATEGORIES : (it.type === 'excluded' ? EXCLUDED_CATEGORIES : getAllExpenseOptions());
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs" data-rev-idx="${i}">
+            <div class="flex items-center gap-2">
+              <input type="text" data-rev-field="note" value="${it.note.replace(/"/g, '&quot;')}" class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-bold" />
+              <input type="number" step="0.001" min="0.001" data-rev-field="amount" value="${it.amount}" class="w-24 bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-extrabold text-center" />
+              <button type="button" data-rev-del="${i}" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg font-bold">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select data-rev-field="type" class="bg-white border border-slate-200 rounded-lg px-2 py-1 font-bold">
+                <option value="expense" ${it.type === 'expense' ? 'selected' : ''}>${isEn ? 'Expense' : 'مصروف'}</option>
+                <option value="income" ${it.type === 'income' ? 'selected' : ''}>${isEn ? 'Income' : 'دخل'}</option>
+                <option value="excluded" ${it.type === 'excluded' ? 'selected' : ''}>${isEn ? 'Excluded' : 'ما ينحسب'}</option>
+              </select>
+              <select data-rev-field="category" class="bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold">
+                ${opts.map(c => `<option value="${c}" ${c === it.category ? 'selected' : ''}>${trCat(c)}</option>`).join('')}
+              </select>
+              <input type="date" data-rev-field="date" value="${it.date}" class="bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('smsReviewList').addEventListener('input', (e) => {
+      const card = e.target.closest('[data-rev-idx]');
+      if (!card) return;
+      const idx = Number(card.dataset.revIdx);
+      const field = e.target.dataset.revField;
+      if (!field || !pendingReviewItems[idx]) return;
+      pendingReviewItems[idx][field] = field === 'amount' ? (parseFloat(e.target.value) || 0) : e.target.value;
+    });
+    document.getElementById('smsReviewList').addEventListener('change', (e) => {
+      const card = e.target.closest('[data-rev-idx]');
+      if (!card) return;
+      const idx = Number(card.dataset.revIdx);
+      const field = e.target.dataset.revField;
+      if (field === 'type' && pendingReviewItems[idx]) {
+        const t = e.target.value;
+        pendingReviewItems[idx].type = t;
+        const opts = t === 'income' ? INCOME_CATEGORIES : (t === 'excluded' ? EXCLUDED_CATEGORIES : getAllExpenseOptions());
+        pendingReviewItems[idx].category = opts[0] || '';
+        renderSmsReviewList();
+      }
+    });
+    document.getElementById('smsReviewList').addEventListener('click', (e) => {
+      const del = e.target.closest('button[data-rev-del]');
+      if (!del) return;
+      pendingReviewItems.splice(Number(del.dataset.revDel), 1);
+      renderSmsReviewList();
+    });
+
+    document.getElementById('backToSmsInputBtn').addEventListener('click', () => {
+      document.getElementById('smsReviewView').classList.add('hidden');
+      document.getElementById('smsInputView').classList.remove('hidden');
+    });
+
+    document.getElementById('confirmBatchSaveBtn').addEventListener('click', () => {
+      let savedCnt = 0;
+      pendingReviewItems.forEach((it, idx) => {
+        if (!it.amount || it.amount <= 0) return;
+        const m = getFinancialCycle(it.date);
+        state.transactions.push({
+          id: Date.now() + idx,
+          month: m,
+          type: it.type,
+          amount: Number(it.amount),
+          category: it.category,
+          note: it.note || 'عملية',
+          date: it.date
+        });
+        savedCnt++;
+      });
+      if (savedCnt > 0) {
+        saveTransactions();
+        render();
+        showToast(state.lang === 'en' ? `Saved ${savedCnt} transaction(s)` : `تم حفظ ${savedCnt} عملية بنجاح`);
+      }
+      pendingReviewItems = [];
+      document.getElementById('smsReviewView').classList.add('hidden');
+      document.getElementById('smsInputView').classList.remove('hidden');
+      document.getElementById('smsInput').value = '';
+      smsModal.classList.add('hidden');
+    });
+
+    document.getElementById('parseSmsBtn').addEventListener('click', async () => {
+      const rawTextCheck = document.getElementById('smsInput').value.trim();
+      if (!rawTextCheck) return;
+      if ((state.geminiApiKey || '').trim()) {
+        const btn = document.getElementById('parseSmsBtn');
+        const origTxt = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = state.lang === 'en' ? 'Analyzing with Gemini...' : 'جاري التحليل بالذكاء الاصطناعي...';
+        try {
+          const prompt = buildGeminiExtractionPrompt('bank SMS batch or spoken expense text') + `
+
+Text:
+${rawTextCheck}`;
+          const extracted = await callGeminiAPI([{ text: prompt }], true);
+          if (Array.isArray(extracted) && extracted.length > 0) {
+            openSmsReview(extracted);
+            btn.disabled = false;
+            btn.textContent = origTxt;
+            return;
+          }
+        } catch (err) {
+          showToast((state.lang === 'en' ? 'Gemini error: ' : 'خطأ Gemini: ') + err.message);
+          btn.disabled = false;
+          btn.textContent = origTxt;
+          return;
+        }
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
       const rawText = document.getElementById('smsInput').value.trim();
       if (!rawText) return;
 
@@ -2721,6 +3001,20 @@
       setTxt('#sinkingFundsTitle', isEn ? 'My Sinking Funds' : 'حصّالاتي الخاصة');
       setTxt('#sinkingFundsSub', isEn ? 'Dedicated savings envelopes with targets and due dates' : 'أظرف ادخارية مستقلة بأهداف ومواعيد استحقاق');
       setTxt('#openNewFundBtn span', isEn ? 'New Fund' : 'حصالة جديدة');
+      setTxt('#aiBehaviorBtnLbl', isEn ? 'AI Behavioral Analysis' : 'تحليل سلوكي بالذكاء الاصطناعي');
+      setTxt('#shareSummaryBtnLbl', isEn ? 'Share Monthly Card' : 'مشاركة بطاقة ملخص الشهر');
+      setTxt('#geminiSectionTitle', isEn ? 'Artificial Intelligence - Gemini AI' : 'الذكاء الاصطناعي - Gemini AI');
+      setTxt('#geminiSectionSub', isEn ? 'Your key is stored locally on your device only' : 'يُحفظ المفتاح محلياً على جهازك فقط لتشغيل التحليل الذكي والفواتير والصوت');
+      setTxt('#geminiModelLbl', isEn ? 'Model Name' : 'اسم الموديل');
+      setTxt('#saveGeminiBtn', isEn ? 'Save Settings' : 'حفظ الإعدادات');
+      setTxt('#testGeminiBtn', isEn ? 'Test Connection' : 'اختبار الاتصال');
+      setTxt('#smsModalTitle', isEn ? 'Smart Input Center (Gemini AI)' : 'مركز الإدخال الذكي (Gemini AI)');
+      setTxt('#smsVoiceLbl', isEn ? 'Voice' : 'صوت');
+      setTxt('#smsImgLbl', isEn ? 'Image' : 'صورة');
+      setTxt('#confirmBatchSaveBtn', isEn ? 'Approve & Save All' : 'اعتماد وحفظ الكل');
+      setTxt('#shareCardTitle', isEn ? 'Monthly Summary Card' : 'بطاقة ملخص الشهر');
+      setTxt('#nativeShareBtn', isEn ? 'Share Card' : 'مشاركة البطاقة');
+      setTxt('#downloadShareCardBtn', isEn ? 'Save Image' : 'حفظ الصورة');
       setTxt('label[for="weeklyLimitInput"]', t.weeklyLimitLbl);
       setTxt('#jumpToTxBtn', t.jumpTx);
       setTxt('#view-goals section > div:first-child h2', t.savingCardTitle);
@@ -2872,6 +3166,32 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById('ocrStatusText');
+      if ((state.geminiApiKey || '').trim()) {
+        statusEl.textContent = state.lang === 'en' ? 'Reading image with Gemini Vision...' : 'جاري قراءة الصورة عبر Gemini Vision...';
+        try {
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const prompt = buildGeminiExtractionPrompt('receipt photo or bank app screenshot');
+          const extracted = await callGeminiAPI([
+            { text: prompt },
+            { inlineData: { mimeType: file.type || 'image/jpeg', data: base64Data } }
+          ], true);
+          if (Array.isArray(extracted) && extracted.length > 0) {
+            statusEl.textContent = state.lang === 'en' ? 'Extracted! Review below.' : 'تم الاستخراج بنجاح! راجع العمليات.';
+            openSmsReview(extracted);
+          } else {
+            statusEl.textContent = state.lang === 'en' ? 'No transactions found in image.' : 'لم يتم العثور على عمليات واضحة في الصورة.';
+          }
+        } catch (err) {
+          statusEl.textContent = (state.lang === 'en' ? 'Vision error: ' : 'خطأ القراءة: ') + err.message;
+        }
+        e.target.value = '';
+        return;
+      }
       if (!window.Tesseract) {
         showToast('ميزة قراءة الصور تحتاج اتصالاً بالإنترنت');
         e.target.value = '';
@@ -3350,6 +3670,217 @@
       showToast(state.lang === 'en'
         ? (activeFundMode === 'deposit' ? 'Deposited to fund' : 'Withdrawn from fund')
         : (activeFundMode === 'deposit' ? 'تم الإيداع وعزل المبلغ في الحصالة' : 'تم السحب من الحصالة'));
+    });
+
+    // Gemini Settings & Test Connection
+    const keyInp = document.getElementById('geminiApiKeyInput');
+    const modInp = document.getElementById('geminiModelInput');
+    if (keyInp) keyInp.value = state.geminiApiKey || '';
+    if (modInp) modInp.value = state.geminiModel || 'gemini-2.5-flash';
+
+    document.getElementById('toggleGeminiKeyBtn').addEventListener('click', () => {
+      keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('saveGeminiBtn').addEventListener('click', () => {
+      state.geminiApiKey = keyInp.value.trim();
+      state.geminiModel = modInp.value.trim() || 'gemini-2.5-flash';
+      saveJson(GEMINI_KEY_STORAGE, state.geminiApiKey);
+      saveJson(GEMINI_MODEL_STORAGE, state.geminiModel);
+      showToast(state.lang === 'en' ? 'Gemini settings saved locally' : 'تم حفظ إعدادات Gemini محلياً');
+    });
+
+    document.getElementById('testGeminiBtn').addEventListener('click', async () => {
+      const statusEl = document.getElementById('geminiTestStatus');
+      state.geminiApiKey = keyInp.value.trim();
+      state.geminiModel = modInp.value.trim() || 'gemini-2.5-flash';
+      saveJson(GEMINI_KEY_STORAGE, state.geminiApiKey);
+      saveJson(GEMINI_MODEL_STORAGE, state.geminiModel);
+      statusEl.className = 'text-xs font-semibold rounded-xl px-3 py-2 bg-slate-100 text-slate-700';
+      statusEl.textContent = state.lang === 'en' ? 'Testing connection...' : 'جاري اختبار الاتصال...';
+      statusEl.classList.remove('hidden');
+      try {
+        const reply = await callGeminiAPI([{ text: 'Reply with OK only.' }], false);
+        statusEl.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-700';
+        statusEl.textContent = state.lang === 'en' ? `Connected successfully (${state.geminiModel})` : `تم الاتصال بنجاح (${state.geminiModel}): ${reply.trim().slice(0, 20)}`;
+      } catch (err) {
+        statusEl.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 text-rose-700';
+        statusEl.textContent = (state.lang === 'en' ? 'Connection failed: ' : 'فشل الاتصال: ') + err.message;
+      }
+    });
+
+    // Voice Input (Web Speech API) inside Smart Input Center
+    document.getElementById('smsVoiceBtn').addEventListener('click', () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast(state.lang === 'en' ? 'Voice input is not supported in this browser/WebView' : 'الإدخال الصوتي غير مدعوم في هذا المتصفح');
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = state.lang === 'en' ? 'en-US' : 'ar-OM';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        const statusEl = document.getElementById('ocrStatusText');
+        statusEl.textContent = state.lang === 'en' ? 'Listening... speak now' : 'جاري الاستماع... تحدث الآن';
+        rec.onresult = (ev) => {
+          const transcript = ev.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            const inp = document.getElementById('smsInput');
+            inp.value = inp.value ? `${inp.value}
+${transcript}` : transcript;
+            statusEl.textContent = state.lang === 'en' ? 'Captured! Click Analyze.' : 'تم الالتقاط! اضغط تحليل أو عدّل النص.';
+            if ((state.geminiApiKey || '').trim()) {
+              document.getElementById('parseSmsBtn').click();
+            }
+          }
+        };
+        rec.onerror = (ev) => {
+          statusEl.textContent = state.lang === 'en'
+            ? `Mic permission/error (${ev.error || 'denied'}). You can type or paste instead.`
+            : `تعذر الوصول للميكروفون (${ev.error || 'رفض الصلاحية'}). يمكنك الكتابة أو اللصق مباشرة.`;
+        };
+        rec.start();
+      } catch (err) {
+        showToast(state.lang === 'en' ? 'Could not start microphone' : 'تعذر تشغيل الميكروفون');
+      }
+    });
+
+    // AI Behavioral Analysis in Analytics
+    document.getElementById('aiBehaviorBtn').addEventListener('click', async () => {
+      const box = document.getElementById('aiBehaviorBox');
+      const isEn = state.lang === 'en';
+      if (!(state.geminiApiKey || '').trim()) {
+        box.textContent = isEn ? 'Please add your Gemini API Key in Settings first.' : 'يرجى إضافة مفتاح Gemini API في صفحة الإعدادات أولاً.';
+        box.classList.remove('hidden');
+        return;
+      }
+      box.textContent = isEn ? 'Analyzing your spending behavior...' : 'جاري تحليل سلوكك المالي...';
+      box.classList.remove('hidden');
+      try {
+        const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
+        const expenses = monthTx.filter(t => t.type === 'expense');
+        const incomes = monthTx.filter(t => t.type === 'income' && !/مسترد|استرداد/i.test(t.category));
+        const totalInc = incomes.reduce((s, t) => s + Number(t.amount), 0);
+        const totalExp = expenses.reduce((s, t) => s + Number(t.amount), 0);
+        const savingsPct = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+        const catSummary = groupByCategory(expenses).map(([cat, val]) => {
+          const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
+          const bud = Number(state.budgets[cat]) || 0;
+          const budPct = bud > 0 ? Math.round((val / bud) * 100) : null;
+          return `${cat}: ${pct}%${budPct !== null ? ` (budget used: ${budPct}%)` : ''}`;
+        }).join('; ');
+
+        const prompt = isEn
+          ? `As a personal finance behavioral advisor, analyze these anonymized monthly ratios (no personal data): Savings rate: ${savingsPct}%. Category shares: ${catSummary || 'No expenses'}. Give a concise practical diagnosis (2 sentences) and 2 specific actionable steps to cut waste.`
+          : `بصفتك مستشاراً سلوكياً مالياً، حلل هذه النسب الشهرية المجهولة (بدون بيانات شخصية): نسبة الادخار ${savingsPct}%. توزيع المصاريف: ${catSummary || 'لا توجد مصاريف'}. قدّم تشخيصاً عملياً موجزاً (جملتين) وخطوتين محددتين لتقليل الهدر.`;
+        const advice = await callGeminiAPI([{ text: prompt }], false);
+        box.textContent = advice.trim();
+      } catch (err) {
+        box.textContent = (isEn ? 'Analysis error: ' : 'تعذر التحليل: ') + err.message;
+      }
+    });
+
+    // Shareable Monthly Summary Card (HTML5 Canvas)
+    let latestShareBlob = null;
+    document.getElementById('shareSummaryBtn').addEventListener('click', () => {
+      const isEn = state.lang === 'en';
+      const monthTx = state.transactions.filter(t => getFinancialCycle(t.date) === state.month);
+      const incomes = monthTx.filter(t => t.type === 'income' && !/مسترد|استرداد/i.test(t.category));
+      const expenses = monthTx.filter(t => t.type === 'expense');
+      const totalInc = incomes.reduce((s, t) => s + Number(t.amount), 0);
+      const totalExp = expenses.reduce((s, t) => s + Number(t.amount), 0);
+      const savRate = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+      const top3 = groupByCategory(expenses).slice(0, 3);
+      const totalSinking = (state.sinkingFunds || []).reduce((s, f) => s + (Number(f.saved) || 0), 0);
+      const totalSaved = totalSinking + (Number(state.savedImpulse) || 0);
+
+      const canvas = document.getElementById('summaryShareCanvas');
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, '#064e3b');
+      grad.addColorStop(0.55, '#0f172a');
+      grad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 42px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isEn ? 'MASARI FINANCE SUMMARY' : 'ملخص مساري المالي', 540, 110);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px Cairo, sans-serif';
+      ctx.fillText(state.month, 540, 185);
+
+      // Savings rate circle/box
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.fillRect(90, 240, 900, 230);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 36px Cairo, sans-serif';
+      ctx.fillText(isEn ? 'Savings Rate' : 'نسبة الادخار', 540, 315);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 92px Cairo, sans-serif';
+      ctx.fillText(`${savRate}%`, 540, 420);
+
+      // Top 3 Expenses
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(90, 510, 900, 430);
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 36px Cairo, sans-serif';
+      ctx.fillText(isEn ? 'Top 3 Expense Categories' : 'أعلى 3 فئات صرف', 540, 580);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      if (!top3.length) {
+        ctx.fillText(isEn ? 'No expenses recorded' : 'لا توجد مصاريف مسجلة', 540, 710);
+      } else {
+        top3.forEach(([cat, val], idx) => {
+          const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
+          ctx.fillText(`${idx + 1}. ${trCat(cat)} — ${formatMoney(val)} (${pct}%)`, 540, 675 + idx * 85);
+        });
+      }
+
+      // Saved Money
+      ctx.fillStyle = 'rgba(16,185,129,0.18)';
+      ctx.fillRect(90, 980, 900, 220);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.fillText(isEn ? 'Funds & Impulse Saved' : 'المبالغ الموفّرة (الحصّالات + تجنب التبذير)', 540, 1060);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 64px Cairo, sans-serif';
+      ctx.fillText(formatMoney(totalSaved), 540, 1150);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 26px Cairo, sans-serif';
+      ctx.fillText('Masari Finance v3.0', 540, 1290);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('shareCardPreviewImg').src = dataUrl;
+      document.getElementById('downloadShareCardBtn').href = dataUrl;
+      canvas.toBlob((blob) => { latestShareBlob = blob; }, 'image/png');
+      document.getElementById('shareCardModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeShareCardBtn').addEventListener('click', () => {
+      document.getElementById('shareCardModal').classList.add('hidden');
+    });
+
+    document.getElementById('nativeShareBtn').addEventListener('click', async () => {
+      const isEn = state.lang === 'en';
+      if (navigator.share && latestShareBlob) {
+        try {
+          const file = new File([latestShareBlob], `masari-${state.month}.png`, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: isEn ? 'Masari Monthly Summary' : 'ملخص مساري المالي' });
+            return;
+          }
+          await navigator.share({ title: isEn ? 'Masari Monthly Summary' : 'ملخص مساري المالي', text: `Masari Finance (${state.month})` });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      showToast(isEn ? 'Use Save Image to store and share manually' : 'استخدم زر حفظ الصورة للمشاركة يدوياً');
     });
 
     applyLanguage(state.lang);
