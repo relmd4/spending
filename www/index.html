@@ -117,6 +117,7 @@
           <div id="kpiNet" class="text-3xl font-extrabold text-white mt-0.5">0</div>
           <p id="kpiSavingsRate" class="text-[11px] text-emerald-200 mt-0.5">نسبة الادخار: 0%</p>
           <p id="kpiCarryoverNote" class="hidden text-[11px] text-emerald-100/90 mt-0.5"></p>
+          <p id="kpiPendingNote" class="hidden text-[11px] text-amber-200/95 mt-0.5"></p>
         </div>
         <span id="daysLeftBadge" class="text-xs font-bold bg-white/15 backdrop-blur-xs text-white px-3 py-1.5 rounded-full whitespace-nowrap">متبقي 0 يوماً</span>
       </div>
@@ -1152,7 +1153,20 @@
       const rawExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
       const totalExpense = Math.max(0, rawExpense - totalRefunds);
       const carryover = Math.max(0, Number(state.carryover) || 0);
-      const net = (totalIncome + carryover) - totalExpense;
+      const pendingAll = state.transactions.filter(t => t.type === 'excluded' && t.pendingRefund);
+      const pendingHoldTotal = pendingAll.reduce((s, t) => s + Number(t.amount), 0);
+      const net = (totalIncome + carryover) - totalExpense - pendingHoldTotal;
+      const pendingNoteEl = document.getElementById('kpiPendingNote');
+      if (pendingNoteEl) {
+        if (pendingHoldTotal > 0) {
+          pendingNoteEl.textContent = isEn
+            ? `Temporarily deducted: ${formatMoney(pendingHoldTotal)} pending refund(s)`
+            : `مخصوم مؤقتاً: ${formatMoney(pendingHoldTotal)} مبالغ معلقة بانتظار الاسترداد`;
+          pendingNoteEl.classList.remove('hidden');
+        } else {
+          pendingNoteEl.classList.add('hidden');
+        }
+      }
       const carryInp = document.getElementById('carryoverInput');
       if (carryInp && document.activeElement !== carryInp) carryInp.value = carryover || '';
       const carryNote = document.getElementById('kpiCarryoverNote');
@@ -1514,7 +1528,7 @@
                       <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
                     </button>
                     ${isExcl ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Excluded' : 'لا ينحسب'}</span>` : ''}
-                    ${t.pendingRefund ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Pending' : 'بانتظار الاسترداد'}</span><button type="button" data-resolve-pending="${t.id}" class="text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded transition">${state.lang === 'en' ? 'Received' : 'تم الاستلام'}</button>` : ''}
+                    ${t.pendingRefund ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Pending' : 'بانتظار الاسترداد'}</span><button type="button" data-resolve-pending="${t.id}" class="text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded transition">${state.lang === 'en' ? 'Received' : 'تم الاستلام'}</button>` : (t.refundResolved ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">${state.lang === 'en' ? 'Refunded (Excluded)' : 'تم الاسترداد (لا ينحسب)'}</span>` : '')}
                     <span class="whitespace-nowrap">${t.date}</span>
                   </div>
                 </div>
@@ -1903,19 +1917,10 @@
         const tx = state.transactions.find(t => t.id === id);
         if (!tx) return;
         tx.pendingRefund = false;
-        const todayIso = new Date().toISOString().slice(0, 10);
-        state.transactions.push({
-          id: Date.now(),
-          month: getFinancialCycle(todayIso),
-          type: 'income',
-          amount: Number(tx.amount),
-          category: 'استرداد',
-          note: (state.lang === 'en' ? 'Received: ' : 'تم استلام: ') + tx.note,
-          date: todayIso
-        });
+        tx.refundResolved = true;
         saveTransactions();
         render();
-        showToast(state.lang === 'en' ? 'Marked as received & balance restored' : 'تم الاستلام وإعادة المبلغ للرصيد');
+        showToast(state.lang === 'en' ? 'Marked as refunded & balance restored' : 'تم الاسترداد وإلغاء الخصم المؤقت من الرصيد');
         return;
       }
       const pickBtn = e.target.closest('button[data-pick-cat]');
@@ -2943,6 +2948,32 @@
       });
     });
 
+    function cleanupDuplicateResolvedRefunds() {
+      let changed = false;
+      const cleaned = [];
+      for (const t of state.transactions) {
+        const isAutoDup = t.type === 'income' && t.category === 'استرداد' && /^(تم استلام:|Received:)\s*/.test(t.note || '');
+        if (isAutoDup) {
+          const origNote = (t.note || '').replace(/^(تم استلام:|Received:)\s*/, '').trim();
+          const matchedExcl = state.transactions.find(x =>
+            x.type === 'excluded' && Number(x.amount) === Number(t.amount) && (x.note || '').trim() === origNote
+          );
+          if (matchedExcl) {
+            matchedExcl.pendingRefund = false;
+            matchedExcl.refundResolved = true;
+            changed = true;
+            continue;
+          }
+        }
+        cleaned.push(t);
+      }
+      if (changed) {
+        state.transactions = cleaned;
+        saveTransactions();
+      }
+    }
+
+    cleanupDuplicateResolvedRefunds();
     syncLatestSmsBalance();
     applyTheme(state.theme);
     // Should I Buy It? Advisor Modal
