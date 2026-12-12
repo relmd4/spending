@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.8" />
+  <meta name="app-version" content="v2.9" />
   <title>مساري المالي — تتبع المداخيل والمصاريف الشهرية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -118,6 +118,7 @@
           <p id="kpiSavingsRate" class="text-[11px] text-emerald-200 mt-0.5">نسبة الادخار: 0%</p>
           <p id="kpiCarryoverNote" class="hidden text-[11px] text-emerald-100/90 mt-0.5"></p>
           <p id="kpiPendingNote" class="hidden text-[11px] text-amber-200/95 mt-0.5"></p>
+          <p id="kpiSinkingNote" class="hidden text-[11px] text-indigo-200/95 mt-0.5"></p>
         </div>
         <span id="daysLeftBadge" class="text-xs font-bold bg-white/15 backdrop-blur-xs text-white px-3 py-1.5 rounded-full whitespace-nowrap">متبقي 0 يوماً</span>
       </div>
@@ -163,8 +164,20 @@
       <button type="button" id="jumpToGoalsBtn" class="shrink-0 text-xs font-bold text-indigo-600 hover:underline">تعديل الهدف ←</button>
     </section>
 
+    <!-- Compact Sinking Funds Summary on Home -->
+    <section id="homeSinkingCard" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 id="homeSinkingTitle" class="text-sm font-extrabold text-slate-900">إجمالي المدخر في الحصّالات</h2>
+          <span id="homeSinkingCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">0</span>
+        </div>
+        <p id="homeSinkingSummary" class="text-xs font-bold text-emerald-700 mt-0.5 truncate">0</p>
+      </div>
+      <button type="button" id="jumpToSinkingBtn" class="shrink-0 text-xs font-bold text-indigo-600 hover:underline">إدارة الحصّالات ←</button>
+    </section>
+
     <!-- Weekly Spending Target ("الهدف الأسبوعي للصرف") -->
-    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+    <section id="weeklyCard" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-extrabold text-slate-900">الهدف الأسبوعي للصرف</h2>
@@ -265,6 +278,22 @@
       </div>
     </section>
 
+    <!-- Sinking Funds ("حصّالاتي الخاصة") -->
+    <section id="sinkingFundsSection" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="sinkingFundsTitle" class="text-base font-extrabold text-slate-900">حصّالاتي الخاصة</h2>
+          <p id="sinkingFundsSub" class="text-xs text-slate-500">أظرف ادخارية مستقلة بأهداف ومواعيد استحقاق</p>
+        </div>
+        <button type="button" id="openNewFundBtn" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>حصالة جديدة</span>
+        </button>
+      </div>
+
+      <div id="sinkingFundsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
     </div>
 
     <!-- VIEW 3: التحليلات -->
@@ -351,7 +380,7 @@
             <h2 class="text-base font-extrabold text-slate-900">إعدادات الدورة والمظهر</h2>
             <p class="text-xs text-slate-500">تخصيص يوم بداية الراتب والعملة والمظهر</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.8</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">v2.9</span>
         </div>
 
         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
@@ -510,6 +539,71 @@
       </button>
     </div>
   </nav>
+
+  <!-- Modal: New Sinking Fund -->
+  <div id="newFundModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="newFundModalTitle" class="text-base font-extrabold text-slate-900">إنشاء حصالة جديدة</h3>
+        <button type="button" id="closeNewFundBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="newFundForm" class="space-y-3">
+        <div>
+          <label id="fundIconLbl" class="block text-xs font-bold text-slate-700 mb-1">الأيقونة</label>
+          <div id="fundIconPicker" class="flex flex-wrap gap-1.5">
+            <button type="button" data-fund-icon="🚗" class="fund-icon-btn w-9 h-9 rounded-xl border border-indigo-500 bg-indigo-50 text-lg flex items-center justify-center">🚗</button>
+            <button type="button" data-fund-icon="🛡️" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">🛡️</button>
+            <button type="button" data-fund-icon="✈️" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">✈️</button>
+            <button type="button" data-fund-icon="🏠" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">🏠</button>
+            <button type="button" data-fund-icon="🎓" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">🎓</button>
+            <button type="button" data-fund-icon="💻" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">💻</button>
+            <button type="button" data-fund-icon="🎁" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">🎁</button>
+            <button type="button" data-fund-icon="💰" class="fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center">💰</button>
+          </div>
+          <input id="fundIconInput" type="hidden" value="🚗" />
+        </div>
+        <div>
+          <label for="fundNameInput" id="fundNameLbl" class="block text-xs font-bold text-slate-700 mb-1">اسم الحصالة</label>
+          <input id="fundNameInput" type="text" required placeholder="مثال: تأمين السيارة، طوارئ، سفر..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="fundTargetInput" id="fundTargetLbl" class="block text-xs font-bold text-slate-700 mb-1">المبلغ المستهدف</label>
+            <input id="fundTargetInput" type="number" step="0.001" min="0.001" required placeholder="مثال: 300" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="fundSavedInput" id="fundSavedLbl" class="block text-xs font-bold text-slate-700 mb-1">المجمع حالياً</label>
+            <input id="fundSavedInput" type="number" step="0.001" min="0" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="fundDueDateInput" id="fundDueDateLbl" class="block text-xs font-bold text-slate-700 mb-1">تاريخ الاستحقاق</label>
+          <input id="fundDueDateInput" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="submit" id="saveNewFundBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm transition">حفظ الحصالة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Deposit / Withdraw Sinking Fund -->
+  <div id="fundActionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="fundActionTitle" class="text-base font-extrabold text-slate-900">إيداع في الحصالة</h3>
+        <button type="button" id="closeFundActionBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="fundActionSub" class="text-xs text-slate-500"></p>
+      <input id="fundActionAmount" type="number" step="0.001" min="0.001" placeholder="المبلغ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="fundActionCancelBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">إلغاء</button>
+        <button type="button" id="fundActionConfirmBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition">تأكيد</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Should I Buy It? Advisor -->
   <div id="advisorModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -876,6 +970,7 @@
     const BANK_BAL_DATE_KEY = 'masari_bank_bal_date_v1';
     const CARRYOVER_KEY = 'masari_carryover_v1';
     const SAVED_IMPULSE_KEY = 'masari_saved_impulse_v1';
+    const SINKING_FUNDS_KEY = 'masari_sinking_funds_v1';
     let customCats = loadJson(CUSTOM_CATS_KEY, { income: [], expense: [] });
     let subCats = loadJson(SUBCATS_KEY, DEFAULT_SUBCATS);
     // إزالة أي تكرار بين الفئات المخصصة والفئات الفرعية
@@ -913,6 +1008,7 @@
       bankBalanceDate: loadJson(BANK_BAL_DATE_KEY, ''),
       carryover: loadJson(CARRYOVER_KEY, 0),
       savedImpulse: loadJson(SAVED_IMPULSE_KEY, 0),
+      sinkingFunds: loadJson(SINKING_FUNDS_KEY, []),
       cycleStartDay: loadJson(CYCLE_KEY, 25),
       savingGoal: loadJson(SAVING_GOAL_KEY, 50),
       visionBasis: loadJson(VISION_BASIS_KEY, 'goal'),
@@ -1155,7 +1251,8 @@
       const carryover = Math.max(0, Number(state.carryover) || 0);
       const pendingAll = state.transactions.filter(t => t.type === 'excluded' && t.pendingRefund);
       const pendingHoldTotal = pendingAll.reduce((s, t) => s + Number(t.amount), 0);
-      const net = (totalIncome + carryover) - totalExpense - pendingHoldTotal;
+      const totalSinkingSaved = (state.sinkingFunds || []).reduce((s, f) => s + Math.max(0, Number(f.saved) || 0), 0);
+      const net = (totalIncome + carryover) - totalExpense - pendingHoldTotal - totalSinkingSaved;
       const pendingNoteEl = document.getElementById('kpiPendingNote');
       if (pendingNoteEl) {
         if (pendingHoldTotal > 0) {
@@ -1167,6 +1264,21 @@
           pendingNoteEl.classList.add('hidden');
         }
       }
+      const sinkingNoteEl = document.getElementById('kpiSinkingNote');
+      if (sinkingNoteEl) {
+        if (totalSinkingSaved > 0) {
+          sinkingNoteEl.textContent = isEn
+            ? `Set aside in sinking funds: ${formatMoney(totalSinkingSaved)}`
+            : `معزول في الحصّالات: ${formatMoney(totalSinkingSaved)}`;
+          sinkingNoteEl.classList.remove('hidden');
+        } else {
+          sinkingNoteEl.classList.add('hidden');
+        }
+      }
+      const homeSinkCount = document.getElementById('homeSinkingCountBadge');
+      const homeSinkSum = document.getElementById('homeSinkingSummary');
+      if (homeSinkCount) homeSinkCount.textContent = String((state.sinkingFunds || []).length);
+      if (homeSinkSum) homeSinkSum.textContent = formatMoney(totalSinkingSaved);
       const carryInp = document.getElementById('carryoverInput');
       if (carryInp && document.activeElement !== carryInp) carryInp.value = carryover || '';
       const carryNote = document.getElementById('kpiCarryoverNote');
@@ -1358,27 +1470,40 @@
 
       let monthlyRate = goal;
       let cycleCount = 1;
+      let usedFallbackCurrent = false;
       if (state.visionBasis === 'actual') {
         monthlyRate = Math.max(0, net);
       } else if (state.visionBasis === 'average') {
+        const currentCycleKey = getFinancialCycle(new Date().toISOString().slice(0, 10));
         const byCycle = {};
         state.transactions.forEach(t => {
+          if (t.type === 'excluded') return;
           const c = getFinancialCycle(t.date);
+          if (c === currentCycleKey) return; // Exclude incomplete current cycle
           byCycle[c] = (byCycle[c] || 0) + (t.type === 'income' ? Number(t.amount) : -Number(t.amount));
         });
         const vals = Object.values(byCycle);
         cycleCount = vals.length;
-        const avg = cycleCount > 0 ? vals.reduce((a, b) => a + b, 0) / cycleCount : 0;
-        monthlyRate = Math.max(0, avg);
+        if (cycleCount > 0) {
+          const avg = vals.reduce((a, b) => a + b, 0) / cycleCount;
+          monthlyRate = Math.max(0, avg);
+        } else {
+          usedFallbackCurrent = true;
+          monthlyRate = Math.max(0, net);
+        }
       }
 
       document.getElementById('vision3m').textContent = formatMoney(monthlyRate * 3);
       document.getElementById('vision6m').textContent = formatMoney(monthlyRate * 6);
       document.getElementById('vision12m').textContent = formatMoney(monthlyRate * 12);
       document.getElementById('vision24m').textContent = formatMoney(monthlyRate * 24);
-      if (monthlyRate > 0) {
+      if (state.visionBasis === 'average' && usedFallbackCurrent) {
+        document.getElementById('visionNote').textContent = isEn
+          ? `No completed prior cycles yet — showing current cycle net (${formatMoney(monthlyRate)})`
+          : `لا توجد دورات مكتملة سابقة بعد — التقدير مبني على صافي الدورة الحالية (${formatMoney(monthlyRate)})`;
+      } else if (monthlyRate > 0) {
         document.getElementById('visionNote').textContent = state.visionBasis === 'average'
-          ? (isEn ? `Avg saving: ${formatMoney(monthlyRate)}/cycle (${cycleCount} cycles)` : `بمتوسط توفير ${formatMoney(monthlyRate)} شهرياً (عبر ${cycleCount} دورات)`)
+          ? (isEn ? `Avg saving: ${formatMoney(monthlyRate)}/mo (${cycleCount} completed cycles; current cycle excluded)` : `بمتوسط توفير ${formatMoney(monthlyRate)} شهرياً عبر ${cycleCount} دورات مكتملة (تم استبعاد الدورة الحالية)`)
           : (isEn ? `At a monthly saving rate of ${formatMoney(monthlyRate)}` : `بمعدل توفير شهري قدره ${formatMoney(monthlyRate)}`);
       } else {
         document.getElementById('visionNote').textContent = isEn ? 'Enter a saving goal or surplus to see projection.' : 'أدخل هدف توفير أو حقق فائضاً شهرياً لعرض الرؤية المستقبلية.';
@@ -1548,7 +1673,65 @@
           `;
         }).join('');
       }
+      renderSinkingFunds(isEn, today);
       if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSinkingFunds(isEn, todayDate) {
+      const listEl = document.getElementById('sinkingFundsList');
+      if (!listEl) return;
+      const funds = state.sinkingFunds || [];
+      if (!funds.length) {
+        listEl.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-6">${isEn ? 'No sinking funds yet. Create one to start saving for a specific goal!' : 'لا توجد حصّالات بعد. أنشئ حصالتك الأولى لتخصيص مدخرات لأهدافك!'}</p>`;
+        return;
+      }
+      listEl.innerHTML = funds.map(f => {
+        const target = Math.max(0.001, Number(f.target) || 0);
+        const saved = Math.max(0, Number(f.saved) || 0);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const remaining = Math.max(0, target - saved);
+        let monthlyText = '';
+        if (remaining <= 0) {
+          monthlyText = isEn ? 'Goal reached!' : 'مكتمل! وصلت للهدف';
+        } else if (f.dueDate) {
+          const due = new Date(f.dueDate + 'T00:00:00');
+          const monthsLeft = Math.max(1, Math.ceil((due - todayDate) / (30.4375 * 86400000)));
+          const perMonth = remaining / monthsLeft;
+          monthlyText = isEn
+            ? `Monthly needed: ${formatMoney(perMonth)} (${monthsLeft} mo)`
+            : `الاستقطاع الشهري المطلوب: ${formatMoney(perMonth)} (${monthsLeft} شهر)`;
+        }
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xl shrink-0">${f.icon || '💰'}</span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-extrabold text-slate-900 truncate">${f.name}</h3>
+                  <p class="text-[11px] text-slate-500">${isEn ? 'Due:' : 'الاستحقاق:'} ${f.dueDate || '-'}</p>
+                </div>
+              </div>
+              <button type="button" data-del-fund="${f.id}" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition" title="${isEn ? 'Delete' : 'حذف'}">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-emerald-700">${formatMoney(saved)}</span>
+                <span class="text-slate-500">${formatMoney(target)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all ${remaining <= 0 ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width:${pct}%"></div>
+              </div>
+              <p class="text-[11px] font-semibold ${remaining <= 0 ? 'text-emerald-700' : 'text-indigo-700'}">${monthlyText}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" data-deposit-fund="${f.id}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 rounded-xl transition">${isEn ? 'Deposit' : 'إيداع في الحصالة'}</button>
+              <button type="button" data-withdraw-fund="${f.id}" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold py-2 rounded-xl transition">${isEn ? 'Withdraw' : 'سحب'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function updateCategoryDropdown() {
@@ -1618,6 +1801,8 @@
         savingGoal: state.savingGoal,
         visionBasis: state.visionBasis,
         weeklyLimit: state.weeklyLimit,
+        sinkingFunds: state.sinkingFunds,
+        savedImpulse: state.savedImpulse,
         customCats
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1651,6 +1836,8 @@
           if (data.savingGoal !== undefined) { state.savingGoal = data.savingGoal; saveJson(SAVING_GOAL_KEY, state.savingGoal); }
           if (data.visionBasis) { state.visionBasis = data.visionBasis; saveJson(VISION_BASIS_KEY, state.visionBasis); }
           if (data.weeklyLimit !== undefined) { state.weeklyLimit = data.weeklyLimit; saveJson(WEEKLY_LIMIT_KEY, state.weeklyLimit); }
+          if (Array.isArray(data.sinkingFunds)) { state.sinkingFunds = data.sinkingFunds; saveJson(SINKING_FUNDS_KEY, state.sinkingFunds); }
+          if (data.savedImpulse !== undefined) { state.savedImpulse = data.savedImpulse; saveJson(SAVED_IMPULSE_KEY, state.savedImpulse); }
           if (data.customCats) {
             customCats = data.customCats;
             saveJson(CUSTOM_CATS_KEY, customCats);
@@ -2527,8 +2714,13 @@
       setTxt('#view-home section:first-child .grid > div:last-child > div:first-child', t.heroIncome);
       setTxt('#view-home section:nth-child(2) h2', t.monthlyGoalTitle);
       setTxt('#jumpToGoalsBtn', t.jumpGoals);
-      setTxt('#view-home section:nth-child(3) h2', t.weeklyTitle);
-      setTxt('#view-home section:nth-child(3) p.text-slate-500', t.weeklySub);
+      setTxt('#weeklyCard h2', t.weeklyTitle);
+      setTxt('#weeklyCard p.text-slate-500', t.weeklySub);
+      setTxt('#homeSinkingTitle', isEn ? 'Total Saved in Sinking Funds' : 'إجمالي المدخر في الحصّالات');
+      setTxt('#jumpToSinkingBtn', isEn ? 'Manage Funds →' : 'إدارة الحصّالات ←');
+      setTxt('#sinkingFundsTitle', isEn ? 'My Sinking Funds' : 'حصّالاتي الخاصة');
+      setTxt('#sinkingFundsSub', isEn ? 'Dedicated savings envelopes with targets and due dates' : 'أظرف ادخارية مستقلة بأهداف ومواعيد استحقاق');
+      setTxt('#openNewFundBtn span', isEn ? 'New Fund' : 'حصالة جديدة');
       setTxt('label[for="weeklyLimitInput"]', t.weeklyLimitLbl);
       setTxt('#jumpToTxBtn', t.jumpTx);
       setTxt('#view-goals section > div:first-child h2', t.savingCardTitle);
@@ -3049,6 +3241,115 @@
       if (itemName) document.getElementById('txNote').value = itemName;
       updateCategoryDropdown();
       addModal.classList.remove('hidden');
+    });
+
+    // Sinking Funds Logic
+    const newFundModal = document.getElementById('newFundModal');
+    const fundActionModal = document.getElementById('fundActionModal');
+    let activeFundId = null;
+    let activeFundMode = 'deposit';
+
+    document.getElementById('jumpToSinkingBtn').addEventListener('click', () => {
+      switchTab('goals');
+      setTimeout(() => {
+        const sec = document.getElementById('sinkingFundsSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    });
+
+    document.querySelectorAll('.fund-icon-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('fundIconInput').value = btn.dataset.fundIcon;
+        document.querySelectorAll('.fund-icon-btn').forEach(b => {
+          b.className = b === btn
+            ? 'fund-icon-btn w-9 h-9 rounded-xl border border-indigo-500 bg-indigo-50 text-lg flex items-center justify-center'
+            : 'fund-icon-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-lg flex items-center justify-center';
+        });
+      });
+    });
+
+    document.getElementById('openNewFundBtn').addEventListener('click', () => {
+      const isEn = state.lang === 'en';
+      document.getElementById('newFundForm').reset();
+      document.getElementById('fundIconInput').value = '🚗';
+      document.getElementById('newFundModalTitle').textContent = isEn ? 'Create New Sinking Fund' : 'إنشاء حصالة جديدة';
+      document.getElementById('fundIconLbl').textContent = isEn ? 'Icon' : 'الأيقونة';
+      document.getElementById('fundNameLbl').textContent = isEn ? 'Fund Name' : 'اسم الحصالة';
+      document.getElementById('fundTargetLbl').textContent = isEn ? 'Target Amount' : 'المبلغ المستهدف';
+      document.getElementById('fundSavedLbl').textContent = isEn ? 'Currently Saved' : 'المجمع حالياً';
+      document.getElementById('fundDueDateLbl').textContent = isEn ? 'Due Date' : 'تاريخ الاستحقاق';
+      document.getElementById('saveNewFundBtn').textContent = isEn ? 'Save Fund' : 'حفظ الحصالة';
+      const defDue = new Date();
+      defDue.setMonth(defDue.getMonth() + 6);
+      document.getElementById('fundDueDateInput').value = defDue.toISOString().slice(0, 10);
+      newFundModal.classList.remove('hidden');
+    });
+    document.getElementById('closeNewFundBtn').addEventListener('click', () => newFundModal.classList.add('hidden'));
+
+    document.getElementById('newFundForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('fundNameInput').value.trim();
+      const icon = document.getElementById('fundIconInput').value || '💰';
+      const target = parseFloat(document.getElementById('fundTargetInput').value) || 0;
+      const saved = Math.max(0, parseFloat(document.getElementById('fundSavedInput').value) || 0);
+      const dueDate = document.getElementById('fundDueDateInput').value;
+      if (!name || target <= 0 || !dueDate) return;
+      state.sinkingFunds.push({ id: Date.now(), name, icon, target, saved, dueDate });
+      saveJson(SINKING_FUNDS_KEY, state.sinkingFunds);
+      newFundModal.classList.add('hidden');
+      render();
+      showToast(state.lang === 'en' ? 'Sinking fund created' : 'تم إنشاء الحصالة بنجاح');
+    });
+
+    document.getElementById('sinkingFundsList').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('button[data-del-fund]');
+      if (delBtn) {
+        const id = Number(delBtn.dataset.delFund);
+        state.sinkingFunds = state.sinkingFunds.filter(f => f.id !== id);
+        saveJson(SINKING_FUNDS_KEY, state.sinkingFunds);
+        render();
+        showToast(state.lang === 'en' ? 'Fund deleted' : 'تم حذف الحصالة');
+        return;
+      }
+      const depBtn = e.target.closest('button[data-deposit-fund]');
+      const wthBtn = e.target.closest('button[data-withdraw-fund]');
+      if (depBtn || wthBtn) {
+        activeFundId = Number((depBtn || wthBtn).dataset[depBtn ? 'depositFund' : 'withdrawFund']);
+        activeFundMode = depBtn ? 'deposit' : 'withdraw';
+        const fund = state.sinkingFunds.find(f => f.id === activeFundId);
+        if (!fund) return;
+        const isEn = state.lang === 'en';
+        document.getElementById('fundActionTitle').textContent = activeFundMode === 'deposit'
+          ? (isEn ? `Deposit to ${fund.name}` : `إيداع في ${fund.name}`)
+          : (isEn ? `Withdraw from ${fund.name}` : `سحب من ${fund.name}`);
+        document.getElementById('fundActionSub').textContent = isEn
+          ? `Current balance: ${formatMoney(fund.saved)} of ${formatMoney(fund.target)}`
+          : `الرصيد الحالي: ${formatMoney(fund.saved)} من ${formatMoney(fund.target)}`;
+        document.getElementById('fundActionCancelBtn').textContent = isEn ? 'Cancel' : 'إلغاء';
+        document.getElementById('fundActionConfirmBtn').textContent = isEn ? 'Confirm' : 'تأكيد';
+        document.getElementById('fundActionAmount').value = '';
+        fundActionModal.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('closeFundActionBtn').addEventListener('click', () => fundActionModal.classList.add('hidden'));
+    document.getElementById('fundActionCancelBtn').addEventListener('click', () => fundActionModal.classList.add('hidden'));
+    document.getElementById('fundActionConfirmBtn').addEventListener('click', () => {
+      const amt = parseFloat(document.getElementById('fundActionAmount').value) || 0;
+      const fund = state.sinkingFunds.find(f => f.id === activeFundId);
+      if (!fund || amt <= 0) return;
+      if (activeFundMode === 'deposit') {
+        fund.saved = Number(((Number(fund.saved) || 0) + amt).toFixed(3));
+      } else {
+        const wAmt = Math.min(Number(fund.saved) || 0, amt);
+        fund.saved = Number(Math.max(0, (Number(fund.saved) || 0) - wAmt).toFixed(3));
+      }
+      saveJson(SINKING_FUNDS_KEY, state.sinkingFunds);
+      fundActionModal.classList.add('hidden');
+      render();
+      showToast(state.lang === 'en'
+        ? (activeFundMode === 'deposit' ? 'Deposited to fund' : 'Withdrawn from fund')
+        : (activeFundMode === 'deposit' ? 'تم الإيداع وعزل المبلغ في الحصالة' : 'تم السحب من الحصالة'));
     });
 
     applyLanguage(state.lang);
